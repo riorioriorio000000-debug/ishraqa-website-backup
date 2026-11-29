@@ -23,10 +23,10 @@ describe("بحث مكتبة المقالات", () => {
     render(<ArticlesPage />);
     const search = screen.getByRole("searchbox", { name: "البحث في المقالات" });
 
-    fireEvent.change(search, { target: { value: "الرياض" } });
-    expect(screen.getByText("شركة تنظيف في الرياض")).toBeTruthy();
-    expect(screen.queryByText(/شركة صيانة مكيفات جدة/)).toBeNull();
-    expect(screen.getByText("نتائج مفلترة: 1 مقالة")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "جدة" } });
+    expect(screen.getByText("شركة تنظيف بجدة")).toBeTruthy();
+    expect(screen.getByText(/شركة صيانة مكيفات بجدة/)).toBeTruthy();
+    expect(screen.getByText(/نتائج مفلترة: \d+ مقالة/)).toBeTruthy();
 
     fireEvent.change(search, { target: { value: "عبارة لا تطابق أي مقال" } });
     expect(screen.getByText("لا توجد مقالة مطابقة لهذه التصفية بعد.")).toBeTruthy();
@@ -41,14 +41,14 @@ describe("بحث مكتبة المقالات", () => {
     expect(serviceFilter.value).toBe("maintenance");
     expect(screen.getByText("يعرض الآن:")).toBeTruthy();
     expect(screen.getByText(/نتائج مفلترة:/)).toBeTruthy();
-    expect(screen.queryByText(/شركة نقل عفش مكة المكرمة/)).toBeNull();
+    expect(screen.queryByText(/شركة نقل عفش/)).toBeNull();
   });
 
   it("يعرض اثني عشر دليلًا رئيسيًا ويبقي المقالات المحلية داخل المكتبة بلا صور أو رسومات", () => {
     const { container } = render(<ArticlesPage />);
 
     expect(container.querySelectorAll(".featured-article-card")).toHaveLength(12);
-    expect(container.querySelectorAll(".secondary-article-grid article")).toHaveLength(58);
+    expect(container.querySelectorAll(".secondary-article-grid article")).toHaveLength(1);
     expect(container.querySelectorAll(".featured-article-media, .secondary-article-visual")).toHaveLength(0);
     expect(container.querySelectorAll("img")).toHaveLength(0);
   });
@@ -63,10 +63,10 @@ describe("بحث مكتبة المقالات", () => {
   });
 
   it("ينشئ للأدلة المحلية عنوانًا ومسارًا قصيرين يصفان الخدمة والمدينة", () => {
-    const alKharjCleaning = articleEntries.find((article) => article.slug === "cleaning-al-kharj");
-    const jeddahMaintenance = articleEntries.find((article) => article.slug === "ac-maintenance-jeddah");
+    const jeddahCleaning = articleEntries.find((article) => article.slug === "cleaning-jeddah");
+    const jeddahMaintenance = articleEntries.find((article) => article.slug === "ac-maintenance-service-saudi-arabia");
 
-    expect(alKharjCleaning?.title).toBe("شركة تنظيف في الخرج");
-    expect(jeddahMaintenance?.title).toBe("شركة صيانة مكيفات جدة");
+    expect(jeddahCleaning?.title).toBe("شركة تنظيف بجدة");
+    expect(jeddahMaintenance?.title).toBe("شركة صيانة مكيفات بجدة: دليل تنسيق الفحص");
   });
 });

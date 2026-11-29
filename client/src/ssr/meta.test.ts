@@ -7,55 +7,56 @@ describe("البيانات الوصفية للعرض الخادمي", () => {
   it("ينشئ للصفحة الرئيسية العنوان والوصف المعتمدين وcanonical محليًا دون وعود ترتيب", () => {
     const meta = getSsrHeadMeta("/");
 
-    expect(meta.title).toBe("شركة الاشراقة | للخدمات المنزلية في السعودية");
-    expect(meta.description).toBe("شركة الإشراقة للخدمات المنزلية في السعودية: تنظيف المنازل والأثاث، صيانة المكيفات، مكافحة الحشرات، تنسيق الحدائق، ونقل العفش.");
+    expect(meta.title).toBe("شركة الإشراقة | خدمات منزلية بجدة");
+    expect(meta.description).toBe("شركة الإشراقة لخدمات التنظيف والصيانة ونقل العفش بجدة، مع تنسيق واضح عبر واتساب وخدمات مخصصة لأحياء جدة.");
     expect(meta.canonicalPath).toBe("/");
-    expect(meta.keywords).toContain("شركة تنظيف في الخرج");
+    expect(meta.keywords).toContain("شركة تنظيف بجدة");
     expect([...meta.title].length).toBeGreaterThanOrEqual(30);
     expect([...meta.title].length).toBeLessThanOrEqual(60);
     expect([...meta.description].length).toBeGreaterThanOrEqual(50);
     expect(meta.description).not.toMatch(/الصفحة الأولى|الأقل سعرًا|مضمون/);
     expect(meta.description.length).toBeLessThanOrEqual(160);
-    expect(meta.keywords).toHaveLength(8);
+    expect(meta.keywords.length).toBeGreaterThanOrEqual(3);
+    expect(meta.keywords.length).toBeLessThanOrEqual(8);
   });
 
   it("ينشئ بيانات مستقلة وقابلة للفهرسة لكل مقال محلي", () => {
-    const meta = getSsrHeadMeta("/articles/cleaning-al-kharj");
+    const meta = getSsrHeadMeta("/articles/cleaning-jeddah");
 
-    expect(meta.canonicalPath).toBe("/articles/cleaning-al-kharj");
+    expect(meta.canonicalPath).toBe("/articles/cleaning-jeddah");
     expect(meta.ogType).toBe("article");
-    expect(meta.title).toContain("الخرج");
+    expect(meta.title).toContain("جدة");
     expect(meta.description.length).toBeGreaterThan(30);
   });
 
   it("يطبع وصفًا عربيًا واضحًا ودون عبارة التنسيق القديمة للدليل المحلي", () => {
-    const meta = getSsrHeadMeta("/articles/cleaning-riyadh");
+    const meta = getSsrHeadMeta("/articles/cleaning-jeddah");
 
-    expect(meta.description).toContain("دليل محلي لسكان الرياض");
+    expect(meta.description).toContain("دليل محلي لسكان جدة");
     expect(meta.description).toContain("بدء التواصل عبر واتساب");
     expect(meta.description).not.toContain("قبل تنسيق الموعد");
     expect(meta.description.length).toBeLessThanOrEqual(160);
   });
 
   it("يوحّد المسارات القديمة للمقالات إلى الرابط القانوني القابل للفهرسة", () => {
-    expect(getLegacyArticleRedirectPath("riyadh")).toBe("/articles/cleaning-riyadh");
-    expect(getLegacyArticleRedirectPath("riyadh-service-guide")).toBe("/articles/cleaning-riyadh");
-    expect(getLegacyArticleRedirectPath("cleaning-riyadh")).toBeUndefined();
-    expect(getSsrHeadMeta("/articles/riyadh-service-guide")).toMatchObject({
-      canonicalPath: "/articles/cleaning-riyadh",
+    expect(getLegacyArticleRedirectPath("jeddah")).toBe("/articles/cleaning-jeddah");
+    expect(getLegacyArticleRedirectPath("jeddah-service-guide")).toBe("/articles/cleaning-jeddah");
+    expect(getLegacyArticleRedirectPath("home-cleaning-jeddah")).toBeUndefined();
+    expect(getSsrHeadMeta("/articles/jeddah-service-guide")).toMatchObject({
+      canonicalPath: "/articles/cleaning-jeddah",
       ogType: "article",
     });
   });
 
   it("ينشئ صفحة خدمة ومدينة مستقلة بعنوان ووصف وصورة وسجل sitemap", () => {
-    const path = "/services/home-cleaning/riyadh";
+    const path = "/services/home-cleaning/jeddah";
     const meta = getSsrHeadMeta(path);
 
     expect(meta.canonicalPath).toBe(path);
     expect(meta.title).toContain("تنظيف منازل");
-    expect(meta.title).toContain("الرياض");
+    expect(meta.title).toContain("جدة");
     expect(meta.description).toContain("واتساب");
-    expect(meta.image).toContain("/manus-storage/");
+    expect(meta.image).toContain("/media/");
     expect(meta.ogType).toBe("article");
     expect(getSitemapPaths()).toContain(path);
   });

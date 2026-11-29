@@ -17,9 +17,7 @@ describe("صفحة من نحن", () => {
     expect(screen.getByText("أدلة محلية ظاهرة، حسب احتياجك.")).toBeTruthy();
     const localLinkGroups = container.querySelectorAll(".service-local-entry-grid");
     expect(localLinkGroups).toHaveLength(2);
-    expect(localLinkGroups[1].querySelectorAll("a")).toHaveLength(6);
-    expect(localLinkGroups[1].textContent).toMatch(/الرياض/);
+    expect(localLinkGroups[1].querySelectorAll("a")).toHaveLength(3);
     expect(localLinkGroups[1].textContent).toMatch(/جدة/);
-    expect(localLinkGroups[1].textContent).toMatch(/مكة/);
   });
 });

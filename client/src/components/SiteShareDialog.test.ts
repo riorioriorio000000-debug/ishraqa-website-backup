@@ -3,12 +3,12 @@ import { buildEmailShareUrl, buildPlatformShareUrl, buildShareText, COPY_SUCCESS
 
 describe("مشاركة صفحات الإشراقة", () => {
   it("تبني رابطًا قانونيًا على النطاق الرسمي", () => {
-    expect(getOfficialShareUrl("/articles/cleaning-riyadh?source=site")).toBe("https://al-eshraqa.co/articles/cleaning-riyadh?source=site");
-    expect(getOfficialShareUrl("https://preview.example/articles/cleaning-riyadh")).toBe("https://al-eshraqa.co/articles/cleaning-riyadh");
+    expect(getOfficialShareUrl("/articles/home-cleaning-jeddah?source=site")).toBe("https://al-eshraqa.co/articles/home-cleaning-jeddah?source=site");
+    expect(getOfficialShareUrl("https://preview.example/articles/home-cleaning-jeddah")).toBe("https://al-eshraqa.co/articles/home-cleaning-jeddah");
   });
 
   it("يضمّن الرابط والعنوان في قنوات المشاركة المدعومة", () => {
-    const request = { title: "دليل التنظيف", text: "اقرأ دليل التنظيف", url: "https://al-eshraqa.co/articles/cleaning-riyadh" };
+    const request = { title: "دليل التنظيف", text: "اقرأ دليل التنظيف", url: "https://al-eshraqa.co/articles/home-cleaning-jeddah" };
     expect(buildPlatformShareUrl("whatsapp", request)).toContain(encodeURIComponent(request.url));
     expect(buildPlatformShareUrl("facebook", request)).toContain(encodeURIComponent(request.url));
     expect(buildPlatformShareUrl("x", request)).toContain(encodeURIComponent(request.text));
@@ -16,7 +16,7 @@ describe("مشاركة صفحات الإشراقة", () => {
   });
 
   it("يجهّز البريد الإلكتروني بعنوان ورسالة ورابط الصفحة", () => {
-    const request = { title: "دليل التنظيف", text: "اقرأ دليل التنظيف", url: "https://al-eshraqa.co/articles/cleaning-riyadh" };
+    const request = { title: "دليل التنظيف", text: "اقرأ دليل التنظيف", url: "https://al-eshraqa.co/articles/home-cleaning-jeddah" };
     const emailUrl = buildEmailShareUrl(request);
     expect(emailUrl).toMatch(/^mailto:\?subject=/);
     expect(emailUrl).toContain(encodeURIComponent(request.title));
@@ -24,12 +24,12 @@ describe("مشاركة صفحات الإشراقة", () => {
   });
 
   it("يبني نصًا افتراضيًا يضم عنوان المقالة ووصفها المختصر", () => {
-    const title = "شركة تنظيف في الرياض";
-    const description = "دليل مختصر لترتيب خدمة تنظيف منزلية في الرياض.";
+    const title = "شركة تنظيف بجدة";
+    const description = "دليل مختصر لترتيب خدمة تنظيف منزلية بجدة.";
     const text = buildShareText(title, description);
     expect(text).toContain(title);
     expect(text).toContain(description);
-    expect(buildEmailShareUrl({ title, text, url: "https://al-eshraqa.co/articles/cleaning-riyadh" })).toContain(encodeURIComponent(description));
+    expect(buildEmailShareUrl({ title, text, url: "https://al-eshraqa.co/articles/home-cleaning-jeddah" })).toContain(encodeURIComponent(description));
   });
 
   it("يستخدم رسالة نجاح واضحة بعد نسخ الرابط", () => {

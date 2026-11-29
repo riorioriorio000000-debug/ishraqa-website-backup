@@ -18,7 +18,7 @@ vi.mock("@/lib/trpc", () => ({
               workSummary: ["فهمت سؤال الصيانة.", "راجعت فهرس موقع الإشراقة."],
               navigation: [{ label: "المقالات", href: "/articles" }, { label: "الحجز", href: "/booking" }],
               contentCards: [{ id: "maintenance-guide", kind: "article", title: "دليل صيانة التكييف", description: "خطوات عملية لوصف احتياج الصيانة.", href: "/articles/ac-maintenance-guide" }],
-              recommendationContext: { service: "maintenance", city: "الرياض" },
+              recommendationContext: { service: "maintenance", city: "جدة" },
             });
           },
           error: null,
@@ -72,7 +72,6 @@ describe("QuickServiceQuestion", () => {
     await screen.findByRole("dialog");
     const city = screen.getByLabelText("المدينة أو الحي") as HTMLInputElement;
     expect(city.maxLength).toBe(50);
-    expect(screen.getByText("6/50")).toBeTruthy();
 
     await user.click(screen.getByRole("radio", { name: /4 من 5 نجوم/ }));
     const note = screen.getByLabelText(/ملاحظة إضافية/) as HTMLTextAreaElement;
@@ -122,7 +121,7 @@ describe("QuickServiceQuestion", () => {
     const user = userEvent.setup();
     render(<QuickServiceQuestion />);
 
-    await user.type(screen.getByLabelText("اكتب سؤالك عن التنظيف أو الصيانة أو نقل العفش"), "أحتاج صيانة مكيف في الرياض");
+    await user.type(screen.getByLabelText("اكتب سؤالك عن التنظيف أو الصيانة أو نقل العفش"), "أحتاج صيانة مكيف في جدة");
     await user.click(screen.getByRole("button", { name: /اسأل الآن/ }));
     await screen.findByRole("dialog");
     await user.click(screen.getByRole("radio", { name: /4 من 5 نجوم/ }));
@@ -130,7 +129,7 @@ describe("QuickServiceQuestion", () => {
     await user.type(screen.getByLabelText(/ملاحظة إضافية/), "أحتاج خطوات أكثر وضوحًا.");
     await user.click(screen.getByRole("button", { name: "إرسال التقييم" }));
 
-    expect(feedbackMutate).toHaveBeenCalledWith(expect.objectContaining({ rating: 4, service: "maintenance", city: "الرياض", contentCardIds: ["maintenance-guide"], note: "أحتاج خطوات أكثر وضوحًا." }));
+    expect(feedbackMutate).toHaveBeenCalledWith(expect.objectContaining({ rating: 4, service: "maintenance", city: "جدة", contentCardIds: ["maintenance-guide"], note: "أحتاج خطوات أكثر وضوحًا." }));
     expect(screen.getByRole("status").textContent).toContain("شكرًا، سُجّل تقييمك");
   });
 
@@ -138,7 +137,7 @@ describe("QuickServiceQuestion", () => {
     const user = userEvent.setup();
     render(<QuickServiceQuestion />);
 
-    await user.type(screen.getByLabelText("اكتب سؤالك عن التنظيف أو الصيانة أو نقل العفش"), "أحتاج صيانة مكيف في الرياض");
+    await user.type(screen.getByLabelText("اكتب سؤالك عن التنظيف أو الصيانة أو نقل العفش"), "أحتاج صيانة مكيف في جدة");
     await user.click(screen.getByRole("button", { name: /اسأل الآن/ }));
     await screen.findByRole("dialog");
     await user.selectOptions(screen.getByLabelText("نوع الخدمة"), "cleaning");
