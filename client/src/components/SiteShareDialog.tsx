@@ -117,10 +117,10 @@ function ShareDialog({ request, open, onOpenChange }: { request: ResolvedShareRe
 export function SiteShareProvider({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
-  const [request, setRequest] = useState<ResolvedShareRequest>({ title: "شركة الاشراقة | للخدمات المنزلية في السعودية", text: buildShareText("شركة الاشراقة | للخدمات المنزلية في السعودية", "خدمات متنوعة تٌلبي كل احتياجات بيتك."), url: OFFICIAL_ORIGIN });
+  const [request, setRequest] = useState<ResolvedShareRequest>({ title: "شركة الاشراقة | للخدمات المنزلية بجدة", text: buildShareText("شركة الاشراقة | للخدمات المنزلية بجدة", "خدمات متنوعة تٌلبي كل احتياجات بيتك."), url: OFFICIAL_ORIGIN });
 
   const openShare = useCallback((next: ShareRequest = {}) => {
-    const title = next.title ?? (typeof document === "undefined" ? "شركة الاشراقة | للخدمات المنزلية في السعودية" : document.title);
+    const title = next.title ?? (typeof document === "undefined" ? "شركة الاشراقة | للخدمات المنزلية بجدة" : document.title);
     const description = next.description ?? getCurrentPageDescription();
     setRequest({ title, text: next.text ?? buildShareText(title, description), url: getOfficialShareUrl(next.url ?? location) });
     setOpen(true);

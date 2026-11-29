@@ -10,7 +10,7 @@ import { createClientId } from "@/lib/uuid";
 const avatarKinds = ["wave", "spark", "leaf", "star"] as const;
 const COMMENT_PROFILE_STORAGE_KEY = "ishraqa-comment-profile";
 const readyAvatarOptions = [
-  { url: "/media/sofa.jpg", label: "أعلام السعودية في الرياض" },
+  { url: "/media/sofa.jpg", label: "مستلزمات خدمة منزلية في جدة" },
   { url: "/media/sofa.jpg", label: "مسافر سعودي" },
   { url: "/media/sofa.jpg", label: "صورة شخصية سعودية بالأبيض والأسود" },
   { url: "/media/sofa.jpg", label: "مشهد صحراوي سعودي" },

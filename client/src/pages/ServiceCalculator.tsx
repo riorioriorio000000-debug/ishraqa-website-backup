@@ -68,7 +68,7 @@ export default function ServiceCalculator() {
               <div className="calculator-heading"><Sparkles size={24} /><div><span>الخطوة 02</span><h2>أضف التفاصيل التي تراها مهمة</h2></div></div>
               <label className="calculator-select">نوع المكان<input value={property} onChange={(event) => setProperty(event.target.value)} placeholder="مثال: استراحة صغيرة أو مكتب" /></label>
               <label className="calculator-select">الحجم أو المساحة<input value={size} onChange={(event) => setSize(event.target.value)} placeholder="مثال: 180 مترًا أو خمس غرف" /></label>
-              <label className="calculator-select">المدينة والحي<input value={city} onChange={(event) => setCity(event.target.value)} placeholder="مثال: الرياض، حي الياسمين" /></label>
+              <label className="calculator-select">المدينة والحي<input value={city} onChange={(event) => setCity(event.target.value)} placeholder="مثال: جدة، حي الصفا" /></label>
               <label className="calculator-select">تفاصيل إضافية <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={900} placeholder="مثال: طابق المكان، عدد القطع، حالة المكان، نوع العطل أو أي تفاصيل مفيدة." /></label>
               <div className="calculator-upload">
                 <div><strong>صورة اختيارية</strong><span>JPG أو PNG أو WebP حتى 5 ميغابايت. تساعد في فهم الحالة ولا تُنشر في الموقع.</span></div>
