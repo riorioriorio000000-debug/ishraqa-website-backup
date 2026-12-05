@@ -169,6 +169,7 @@ export const legacyArticleSlugAliases: Readonly<Record<string, string>> = Object
   const service = localServices[localServiceOverrides[citySlug] ?? index % localServices.length];
   const canonicalSlug = `${service.slugPrefix}-${citySlug}`;
   return [
+    [`cleaning-homes-${citySlug}`, canonicalSlug],
     [`${citySlug}-service-guide`, canonicalSlug],
     [citySlug, canonicalSlug],
     [`${canonicalSlug}-service-guide`, canonicalSlug],

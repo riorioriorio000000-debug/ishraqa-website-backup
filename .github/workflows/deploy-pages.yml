@@ -41,14 +41,17 @@ jobs:
           index = root / "index.html"
           sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
           urls = re.findall(r"<loc>(.*?)</loc>", sitemap)
-          for url in urls:
-              path = urlparse(url).path.rstrip("/")
+          paths = [urlparse(url).path.rstrip("/") for url in urls]
+          # Keep the previously shared article URL working while the canonical
+          # page remains /articles/cleaning-jeddah.
+          paths.append("/articles/cleaning-homes-jeddah")
+          for path in paths:
               if not path or path.startswith("/media/") or "." in Path(path).name:
                   continue
               target = root / path.lstrip("/") / "index.html"
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(index, target)
-          print(f"Generated route entrypoints for {len(urls)} sitemap URLs")
+          print(f"Generated route entrypoints for {len(paths)} paths")
           PYROUTES
       - name: رفع الموقع
         uses: actions/upload-pages-artifact@v3
