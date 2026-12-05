@@ -30,6 +30,40 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: بناء الموقع
         run: pnpm run build
+      - name: توليد HTML وSEO من SSR
+        run: |
+          PORT=4173 node dist/index.js > /tmp/ishraqa-ssr.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          python3 - <<'PYSSR'
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import urlopen
+          import re
+
+          root = Path("dist/public")
+          sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
+          paths = [urlparse(url).path.rstrip("/") or "/" for url in re.findall(r"<loc>(.*?)</loc>", sitemap)]
+          paths.append("/articles/cleaning-homes-jeddah")
+          for path in paths:
+              if path.startswith("/media/") or "." in Path(path).name:
+                  continue
+              try:
+                  with urlopen(f"http://127.0.0.1:4173{path}") as response:
+                      html = response.read()
+              except Exception as error:
+                  raise SystemExit(f"SSR failed for {path}: {error}")
+              target = root / ("index.html" if path == "/" else path.lstrip("/"))
+              if path != "/":
+                  target = target / "index.html"
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(html)
+          print(f"Prerendered {len(paths)} public routes with SSR metadata")
+          PYSSR
       - name: دعم مسارات GitHub Pages
         run: |
           cp dist/public/index.html dist/public/404.html
@@ -50,7 +84,8 @@ jobs:
                   continue
               target = root / path.lstrip("/") / "index.html"
               target.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copy2(index, target)
+              if not target.exists():
+                  shutil.copy2(index, target)
           print(f"Generated route entrypoints for {len(paths)} paths")
           PYROUTES
       - name: رفع الموقع
