@@ -65,6 +65,9 @@ jobs:
                   target = target / "index.html"
               target.parent.mkdir(parents=True, exist_ok=True)
               target.write_bytes(html)
+          sample = (root / "articles/home-cleaning-guide/index.html").read_text(encoding="utf-8")
+          if "دليل تنظيف المنزل: من أول رسالة إلى ترتيب النتيجة" not in sample or "/articles/home-cleaning-guide" not in sample:
+              raise SystemExit("SSR validation failed: article entrypoint contains the home shell")
           print(f"Prerendered {len(paths)} public routes with SSR metadata")
           PYSSR
       - name: دعم مسارات GitHub Pages
