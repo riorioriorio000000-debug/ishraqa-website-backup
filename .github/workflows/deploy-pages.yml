@@ -32,6 +32,9 @@ jobs:
         run: pnpm run build
       - name: توليد HTML وSEO من SSR
         run: |
+          # Vite may leave client-shell entrypoints from an earlier build;
+          # remove them so the production server reaches the SSR fallback.
+          find dist/public -mindepth 2 -name index.html -delete
           PORT=4173 node dist/index.js > /tmp/ishraqa-ssr.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
