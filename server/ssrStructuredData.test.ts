@@ -10,14 +10,14 @@ describe("البيانات المنظمة للصفحات المحلية", () => 
 
     expect(faq).toMatchObject({
       mainEntity: expect.arrayContaining([
-        expect.objectContaining({ "@type": "Question", name: "هل تقدم الإشراقة تنظيف منازل في الرياض وجدة؟" }),
+        expect.objectContaining({ "@type": "Question", name: "هل تقدم الإشراقة تنظيف منازل بجدة؟" }),
       ]),
     });
     expect((faq?.mainEntity as unknown[]) ?? []).toHaveLength(meta.faq?.length ?? 0);
   });
 
   it("تضيف مسار تنقل وأسئلة شائعة مطابقة للنص المرئي لصفحة الخدمة والمدينة", () => {
-    const meta = getSsrHeadMeta("/services/pest-control/riyadh");
+    const meta = getSsrHeadMeta("/services/pest-control/jeddah");
     const graph = buildStructuredData(meta)["@graph"] as Array<Record<string, unknown>>;
     const breadcrumbs = graph.find((node) => node["@type"] === "BreadcrumbList");
     const faq = graph.find((node) => node["@type"] === "FAQPage");
@@ -25,7 +25,7 @@ describe("البيانات المنظمة للصفحات المحلية", () => 
     expect(breadcrumbs).toMatchObject({
       itemListElement: expect.arrayContaining([
         expect.objectContaining({ position: 1, name: "الرئيسية", item: "https://al-eshraqa.co/" }),
-        expect.objectContaining({ position: 3, name: meta.breadcrumbs?.[2]?.name, item: "https://al-eshraqa.co/services/pest-control/riyadh" }),
+        expect.objectContaining({ position: 3, name: meta.breadcrumbs?.[2]?.name, item: "https://al-eshraqa.co/services/pest-control/jeddah" }),
       ]),
     });
     expect(faq).toMatchObject({

@@ -5,7 +5,10 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-server.mjs",
+    "build:client": "vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "start": "NODE_ENV=production node dist/index.js",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
     "test": "vitest run"

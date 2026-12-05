@@ -72,3 +72,13 @@
 يوجد ملف `external-hosting.env.example` بأسماء المتغيرات فقط، ولا يحوي أسرارًا أو قيمًا قابلة للاستخدام. لا تُنسخ أسرار المنصة إليه، ولا تُفعّل هذه الطبقة في الإنتاج الحالي. أضيفت اختبارات تتحقق من بقاء وضع التخزين الحالي افتراضيًا ورفض أي إعداد S3 ناقص وقبول الإعداد الكامل في بيئة اختبارية.
 
 أضيف أيضًا وضع واجهة `VITE_AUTH_MODE=external` للنسخة التجريبية. يمنع هذا الوضع إعادة توجيه الزائر تلقائيًا إلى OAuth الخاص بالمنصة عند وصول رد غير مصرّح به، ولا يغيّر السلوك الحالي ما لم يُضبط المتغير صراحةً. يساعد ذلك على تشغيل الصفحات العامة والتعليقات العامة في الاختبار، إلى أن يقرر المستخدم هل يحتاج تسجيل دخول مستقلًا للمدير.
+
+## تحديث المقارنة المالية والمجانية — تحقق 2026-12-04
+
+أصبح المشروع يملك `dist/index.js` و`dist/server/entry-server.js` بعد `pnpm build`، ومدخل Express يوفّر `/healthz`. توجد التفاصيل التشغيلية في `external-hosting-runbook.md`، وتفاصيل النسخة الانتقالية في `free-transitional-hosting.md`.
+
+للاختبار الثابت، توثق Cloudflare Pages حد 500 عملية بناء شهريًا و20,000 ملف و25 MiB للملف، بينما تُحسب Pages Functions ضمن Workers. للاختبار الخادمي، يوثق Render Free نوم الخدمة بعد 15 دقيقة وخاصية نظام ملفات مؤقت، ويوضح أن المجاني غير مناسب للإنتاج. توثق Railway خطة Free برصيد 5 دولارات استخدام شهريًا ونوم الخدمة بعد 5–10 دقائق وعدم توفير نطاق مخصص على المجاني؛ وتبدأ Hobby من 5 دولارات قبل أي خدمات أخرى. GitHub Pages يدعم HTTPS والنطاقات المخصصة، لكن توثيقه يذكر أنه ليس لاستضافة الأعمال التجارية أو المعاملات التجارية، لذلك لا يُعتمد كمضيف إنتاجي لهذا الموقع.
+
+لخطة طويلة الأجل قريبة من 20 دولارًا شهريًا، تشير صفحات الأسعار الرسمية إلى DigitalOcean Droplet صغير يبدأ من 4 دولارات لـ512MiB أو 6 دولارات لـ1GiB، وHetzner CPX02 من نحو 5.49 يورو في بعض المناطق، وFly.io لآلة 512MB بنحو 3.69 دولار مع Managed Postgres Developer بنحو 4 دولارات بحسب المنطقة والاستخدام. هذه الأرقام لا تشمل دائمًا النسخ الاحتياطي أو النقل أو الضريبة أو التخزين، وDigitalOcean وHetzner يتطلبان إدارة OS وNode وMySQL وTLS. Fly.io لا يوفر MySQL مُدارًا مطابقًا للكود الحالي دون قاعدة MySQL خارجية أو ترحيل إلى Postgres.
+
+المصادر: [Cloudflare limits](https://developers.cloudflare.com/pages/platform/limits/)، [Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/)، [Render Free](https://render.com/docs/free)، [Render pricing](https://render.com/pricing)، [Railway pricing](https://railway.com/pricing)، [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)، [GitHub HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)، [DigitalOcean](https://www.digitalocean.com/pricing/droplets)، [Hetzner](https://www.hetzner.com/cloud/regular-performance/)، [Fly.io](https://fly.io/pricing/).

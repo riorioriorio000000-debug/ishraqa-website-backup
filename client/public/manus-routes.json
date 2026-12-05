@@ -1,0 +1,18 @@
+{
+  "routes": [
+    { "path": "/", "title": "الرئيسية" },
+    { "path": "/home", "title": "الرئيسية" },
+    { "path": "/our-work", "title": "أعمالنا" },
+    { "path": "/services", "title": "الخدمات" },
+    { "path": "/services/:serviceSlug/:citySlug", "title": "خدمة محلية" },
+    { "path": "/booking", "title": "الحجز" },
+    { "path": "/calculator", "title": "الحاسبة التقديرية" },
+    { "path": "/customer-service", "title": "خدمة العملاء" },
+    { "path": "/articles", "title": "المقالات" },
+    { "path": "/articles/:slug", "title": "مقال" },
+    { "path": "/where-we-work", "title": "نطاق الخدمة" },
+    { "path": "/about", "title": "من نحن" },
+    { "path": "/faq", "title": "الأسئلة الشائعة" },
+    { "path": "/privacy", "title": "سياسة الخصوصية" }
+  ]
+}

@@ -77,10 +77,7 @@ export function buildStructuredData(meta: SsrHeadMeta) {
           contactType: "customer service",
           availableLanguage: "ar",
         },
-        areaServed: {
-          "@type": "Country",
-          name: "المملكة العربية السعودية",
-        },
+        areaServed: { "@type": "City", name: "جدة" },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "خدمات الإشراقة المنزلية",

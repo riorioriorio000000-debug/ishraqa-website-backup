@@ -19,13 +19,16 @@ const AboutPage = lazy(() => import("@/pages/StaticPage").then(({ AboutPage }) =
 const FaqPage = lazy(() => import("@/pages/StaticPage").then(({ FaqPage }) => ({ default: FaqPage })));
 const ServiceCityPage = lazy(() => import("@/pages/ServiceCityPage"));
 const OurWorkPage = lazy(() => import("@/pages/OurWorkPage"));
+const BookingPage = lazy(() => import("@/pages/BookingPage"));
+const ServiceCalculatorPage = lazy(() => import("@/pages/ServiceCalculator"));
+const CustomerServicePage = lazy(() => import("@/pages/CustomerService"));
 
 function PageLoader() {
   return <main className="route-loading" role="status" aria-live="polite"><span className="route-loading-indicator" aria-hidden="true" /><span>جارٍ تجهيز الصفحة...</span></main>;
 }
 
 function Router() {
-  return <Suspense fallback={<PageLoader />}><Switch><Route path="/" component={Home} /><Route path="/home" component={Home} /><Route path="/our-work" component={OurWorkPage} /><Route path="/services/:serviceSlug/:citySlug" component={ServiceCityPage} /><Route path="/services" component={ServicesPage} /><Route path="/articles" component={ArticlesPage} /><Route path="/articles/:slug" component={ArticleDetailPage} /><Route path="/where-we-work" component={CoveragePage} /><Route path="/about" component={AboutPage} /><Route path="/faq" component={FaqPage} /><Route path="/privacy" component={PrivacyPage} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch></Suspense>;
+  return <Suspense fallback={<PageLoader />}><Switch><Route path="/" component={Home} /><Route path="/home" component={Home} /><Route path="/our-work" component={OurWorkPage} /><Route path="/services/:serviceSlug/:citySlug" component={ServiceCityPage} /><Route path="/services" component={ServicesPage} /><Route path="/booking" component={BookingPage} /><Route path="/calculator" component={ServiceCalculatorPage} /><Route path="/customer-service" component={CustomerServicePage} /><Route path="/articles" component={ArticlesPage} /><Route path="/articles/:slug" component={ArticleDetailPage} /><Route path="/where-we-work" component={CoveragePage} /><Route path="/about" component={AboutPage} /><Route path="/faq" component={FaqPage} /><Route path="/privacy" component={PrivacyPage} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch></Suspense>;
 }
 
 // NOTE: About Theme

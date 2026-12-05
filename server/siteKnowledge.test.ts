@@ -3,7 +3,7 @@ import { classifySiteQuestion, recommendSiteContent } from "./siteKnowledge";
 
 describe("recommendSiteContent", () => {
   it("يصنّف سؤال الزائر بحسب الخدمة والمدينة", () => {
-    expect(classifySiteQuestion("أحتاج صيانة مكيف في الرياض")).toEqual({ service: "maintenance", city: "الرياض" });
+    expect(classifySiteQuestion("أحتاج صيانة مكيف في جدة")).toEqual({ service: "maintenance", city: "جدة" });
   });
 
   it("يعرض دليلاً متخصصًا للخدمة ودليلاً محليًا للمدينة ذاتها", () => {

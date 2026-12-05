@@ -22,7 +22,7 @@ const services = [
 ];
 const cities = ["الصفا", "الروضة", "الحمراء", "أبحر الشمالية", "السلامة", "النهضة"];
 
-function BookingCard() {
+export function BookingCard() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState({ cityDetail: "", serviceDetail: "", details: "", dateDetail: "", timeDetail: "" });
   const [confirmation, setConfirmation] = useState<{ notificationSent: boolean } | null>(null);
