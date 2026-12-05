@@ -56,7 +56,7 @@ jobs:
               if path.startswith("/media/") or "." in Path(path).name:
                   continue
               try:
-                  with urlopen(f"http://127.0.0.1:4173{path}") as response:
+                  with urlopen(f"http://127.0.0.1:4173{path}?__ssr=1") as response:
                       html = response.read()
               except Exception as error:
                   raise SystemExit(f"SSR failed for {path}: {error}")
