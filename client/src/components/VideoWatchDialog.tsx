@@ -14,7 +14,7 @@ type VideoWatchDialogProps = {
 };
 
 
-export default function VideoWatchDialog({ open, onOpenChange, title, description, src, videoKey }: VideoWatchDialogProps) {
+export default function VideoWatchDialog({ open, onOpenChange, title, description, src }: VideoWatchDialogProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
@@ -28,6 +28,7 @@ export default function VideoWatchDialog({ open, onOpenChange, title, descriptio
   const relatedVideos = useMemo(() => workVideos.filter((video) => video.src !== activeVideo.src).slice(0, 3), [activeVideo.src]);
   const shareRequest = useMemo(() => ({
     title: activeVideo.title,
+    description: activeVideo.description,
     text: buildShareText(activeVideo.title, activeVideo.description),
     url: getOfficialShareUrl(`/our-work#${activeVideoKey}`),
   }), [activeVideo.description, activeVideo.title, activeVideoKey]);

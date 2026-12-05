@@ -4,12 +4,12 @@ import { Link } from "wouter";
 import VideoWatchDialog from "@/components/VideoWatchDialog";
 import type { WorkVideo } from "@/data/workVideos";
 
-type ServiceVideoProps = WorkVideo & {
+type ServiceVideoProps = Pick<WorkVideo, "title" | "description" | "src"> & Partial<Pick<WorkVideo, "serviceLabel" | "servicePath">> & {
   featured?: boolean;
   compact?: boolean;
 };
 
-export default function ServiceVideo({ title, description, src, serviceLabel, servicePath, featured = false, compact = false }: ServiceVideoProps) {
+export default function ServiceVideo({ title, description, src, serviceLabel = "الخدمات المنزلية بجدة", servicePath = "/services", featured = false, compact = false }: ServiceVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const [soundOn, setSoundOn] = useState(false);

@@ -13,6 +13,6 @@ export const workPhotos: readonly WorkPhoto[] = [
     description: "لقطة ميدانية لداخل خزان ماء أثناء مرحلة التنظيف، من دون ظهور أشخاص.",
     src: "/media/tank.jpg",
     alt: "داخل خزان مياه منزلي أثناء التنظيف مع خرطوم ماء، دون ظهور أشخاص",
-    servicePath: "/services/tank-cleaning/riyadh",
+    servicePath: "/services/tank-cleaning/jeddah",
   },
 ];

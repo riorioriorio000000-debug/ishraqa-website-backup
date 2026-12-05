@@ -183,12 +183,13 @@ export const aiRouter = router({
       }
       const directAnswer = latestUserMessage ? practicalSiteAnswer(latestUserMessage.content) : null;
       if (directAnswer) {
+        const userContent = latestUserMessage?.content ?? "الطلب";
         return {
           reply: directAnswer,
           workSummary,
           navigation: internalNavigation,
-          contentCards: recommendSiteContent(latestUserMessage.content),
-          recommendationContext: classifySiteQuestion(latestUserMessage.content),
+          contentCards: recommendSiteContent(userContent),
+          recommendationContext: classifySiteQuestion(userContent),
         };
       }
       protectBudget(identityFor(ctx.req));

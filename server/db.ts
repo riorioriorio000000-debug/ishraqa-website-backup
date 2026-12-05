@@ -374,7 +374,7 @@ export async function getArticleFeedbackSummaries(pageKeys: string[], visitorId?
     const current = totals.get(item.pageKey) || { count: 0, total: 0 };
     totals.set(item.pageKey, { count: current.count + 1, total: current.total + item.rating });
   }
-  const ownByPage = new Map(ownRatings.map((item) => [item.pageKey, item]));
+  const ownByPage = new Map<string, { pageKey: string; rating: number; isPublic: boolean }>(ownRatings.map((item) => [item.pageKey, item] as const));
   return Object.fromEntries(keys.map((key) => {
     const total = totals.get(key) || { count: 0, total: 0 };
     const own = ownByPage.get(key);

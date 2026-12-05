@@ -118,16 +118,8 @@ const localServices = [
 ] as const;
 const localServiceOverrides: Readonly<Record<string, number>> = {};
 const priorityLocalTitles: Readonly<Record<string, string>> = { jeddah: "شركة تنظيف بجدة" };
-const localArticleVisuals: Readonly<Record<string, { readonly src: string; readonly alt: string }>> = {
-  riyadh: { src: "/media/cleaning-tools.png", alt: "حمام مرتب بأدوات عناية منزلية هادئة" },
-  jeddah: { src: "/media/ac.jpg", alt: "وحدة تكييف نظيفة وأدوات صيانة مرتبة" },
-  makkah: { src: "/media/sofa-detail.jpg", alt: "خطة منظمة لتغليف ونقل الأثاث" },
-  madinah: { src: "/media/oven-detail.jpg", alt: "سطح مطبخ نظيف وأدوات تنظيف عميق" },
-  dammam: { src: "/media/tank.jpg", alt: "جدول هادئ لتنظيم العناية المنزلية" },
-  khobar: { src: "/media/sofa-work.jpg", alt: "كنب مرتب وتجهيزات عناية بالأقمشة" },
-  unaizah: { src: "/media/cleaning-tools.png", alt: "نافذة مضيئة وأدوات عناية بالزجاج" },
-  jubail: { src: "/media/ac.jpg", alt: "سطح رخامي نظيف وتجهيزات عناية لطيفة" },
-  "khamis-mushait": { src: "/media/pest-control.png", alt: "واجهة منزل مرتبة وأدوات عناية خارجية" },
+  const localArticleVisuals: Readonly<Record<string, { readonly src: string; readonly alt: string }>> = {
+  jeddah: { src: "/media/ac.jpg", alt: "وحدة تكييف نظيفة وأدوات صيانة مرتبة في جدة" },
 };
 const localArticleServiceVisuals = {
   cleaning: { src: serviceMedia.cleaning.image, alt: serviceMedia.cleaning.alt },

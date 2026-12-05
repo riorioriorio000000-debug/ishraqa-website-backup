@@ -24,7 +24,7 @@ export const workVideos: readonly WorkVideo[] = [
     src: "/media/oven-1.mp4",
     serviceId: "kitchen",
     serviceLabel: "خدمة تنظيف المنازل",
-    servicePath: "/services/home-cleaning/riyadh",
+    servicePath: "/services/home-cleaning/jeddah",
   },
 ];
 
