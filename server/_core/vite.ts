@@ -219,7 +219,8 @@ export function serveStatic(app: Express) {
   app.get(["/articles/:legacySlug", "/:legacySlug"], redirectLegacyPath);
   app.get("/services/:serviceSlug/:citySlug", redirectLegacyPath);
   app.get("/sitemap.xml", sendDynamicSitemap);
-  app.use(express.static(distPath, { index: false, redirect: false }));
+  const staticMiddleware = express.static(distPath, { index: false, redirect: false });
+  app.use((req, res, next) => req.query.__ssr === "1" ? next() : staticMiddleware(req, res, next));
   app.use("*", async (req, res, next) => {
     try {
       const template = await fs.promises.readFile(path.resolve(distPath, "index.html"), "utf-8");
