@@ -62,7 +62,7 @@ for (const route of paths) {
 }
 
 const sample = await fs.readFile(path.join(root, "articles/home-cleaning-guide/index.html"), "utf8");
-if (!sample.includes("دليل تنظيف المنزل: من أول رسالة إلى ترتيب النتيجة") || !sample.includes("/articles/home-cleaning-guide")) {
+if (!sample.includes("شركة الإشراقة لتنظيف المنازل بجدة") || !sample.includes("/articles/home-cleaning-guide")) {
   throw new Error("Static prerender validation failed for article metadata");
 }
 console.log(`Prerendered ${paths.length} public routes directly from the SSR bundle`);
