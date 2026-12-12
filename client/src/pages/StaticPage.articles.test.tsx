@@ -25,7 +25,7 @@ describe("بحث مكتبة المقالات", () => {
 
     fireEvent.change(search, { target: { value: "جدة" } });
     expect(screen.getByText("شركة تنظيف بجدة")).toBeTruthy();
-    expect(screen.getByText(/شركة صيانة مكيفات بجدة/)).toBeTruthy();
+    expect(screen.getByText(/شركة الإشراقة لصيانة مكيفات جدة/)).toBeTruthy();
     expect(screen.getByText(/نتائج مفلترة: \d+ مقالة/)).toBeTruthy();
 
     fireEvent.change(search, { target: { value: "عبارة لا تطابق أي مقال" } });
@@ -67,6 +67,6 @@ describe("بحث مكتبة المقالات", () => {
     const jeddahMaintenance = articleEntries.find((article) => article.slug === "ac-maintenance-service-saudi-arabia");
 
     expect(jeddahCleaning?.title).toBe("شركة تنظيف بجدة");
-    expect(jeddahMaintenance?.title).toBe("شركة صيانة مكيفات بجدة: دليل تنسيق الفحص");
+    expect(jeddahMaintenance?.title).toBe("شركة الإشراقة لصيانة مكيفات جدة");
   });
 });

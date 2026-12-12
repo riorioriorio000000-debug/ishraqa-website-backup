@@ -1,27 +1,27 @@
 export const serviceMedia = {
   ac: {
-    image: "/media/ac.jpg",
-    alt: "وحدة تكييف منزلية مع أدوات فحص وصيانة مرتبة",
+    image: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-2.webp",
+    alt: "وحدة تكييف منزلية مرتبة مع أدوات فحص وصيانة في جدة",
   },
   tank: {
-    image: "/media/tank.jpg",
-    alt: "خزان مياه منزلي جاهز للعناية والتنظيف",
+    image: "/manus-storage/public/async-images/FErClw13MYa2W0icOmldii/image-1.webp",
+    alt: "خزان مياه منزلي ومنطقة وصول مرتبة لخدمة تنظيف الخزانات في جدة",
   },
   cleaning: {
-    image: "/media/cleaning-tools.png",
-    alt: "معدات تنظيف منزلية مرتبة للعناية بالأسطح دون ظهور أشخاص",
+    image: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-1.webp",
+    alt: "غرفة معيشة مرتبة بعد العناية بالأريكة ضمن خدمات الإشراقة في جدة",
   },
   floorCleaning: {
-    image: "/media/sofa-work.jpg",
-    alt: "سطح أريكة منزلي أثناء العناية والتنظيف دون ظهور أشخاص",
+    image: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-1.webp",
+    alt: "أريكة منزلية مرتبة ضمن خدمة تنظيف المفروشات في جدة",
   },
   plumbing: {
-    image: "/media/ac.jpg",
-    alt: "وحدة تكييف منزلية وأجزاء فحص صيانة مرتبة دون ظهور أشخاص",
+    image: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-2.webp",
+    alt: "أدوات فحص وصيانة منزلية مرتبة لخدمات الإشراقة في جدة",
   },
   pestControl: {
-    image: "/media/pest-control.png",
-    alt: "معدات مكافحة آفات منزلية وعبوة رش مرتبة دون ظهور أشخاص",
+    image: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-5.webp",
+    alt: "معدات فحص ومكافحة آفات منزلية مرتبة لخدمة الإشراقة في جدة",
   },
 } as const;
 
@@ -45,4 +45,3 @@ export function getLocalServiceMediaAlt(serviceSlug: string) {
   if (serviceSlug === "furniture-moving") return serviceMedia.floorCleaning.alt;
   return undefined;
 }
-

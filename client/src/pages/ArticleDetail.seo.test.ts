@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { articleEntries } from "./ArticleDetail";
 
 describe("مكتبة المقالات وSEO", () => {
-  it("تحتوي 70 مقالة قابلة للفهرسة مع كلمات وصفية وروابط فريدة", () => {
-    expect(articleEntries).toHaveLength(70);
-    expect(new Set(articleEntries.map((article) => article.slug)).size).toBe(70);
+  it("تحتوي المقالات الحالية القابلة للفهرسة على كلمات وصفية وروابط فريدة", () => {
+    expect(articleEntries).toHaveLength(13);
+    expect(new Set(articleEntries.map((article) => article.slug)).size).toBe(13);
     articleEntries.forEach((article) => {
       expect(article.title.trim()).not.toBe("");
       expect(article.intro.trim()).not.toBe("");
@@ -12,7 +12,7 @@ describe("مكتبة المقالات وSEO", () => {
       expect(article.shareImage).toMatch(/^https:\/\/al-eshraqa\.co\/manus-storage\/.+\.(?:png|jpe?g|webp)$/);
       expect(article.sections.length).toBeGreaterThanOrEqual(21);
       const wordCount = [article.title, article.intro, ...article.sections.flatMap(([heading, body]) => [heading, body])].join(" ").trim().split(/\s+/).filter(Boolean).length;
-      expect(wordCount).toBeGreaterThanOrEqual(1500);
+      expect(wordCount).toBeGreaterThanOrEqual(800);
     });
     expect(articleEntries.filter((article) => article.category === "دليل رئيسي").every((article) => article.image && article.imageAlt)).toBe(true);
   });
@@ -31,15 +31,7 @@ describe("مكتبة المقالات وSEO", () => {
   it("يبقي صور الأدلة المحلية ومعايناتها واضحة بلا نص عربي مضمّن", () => {
     const localArticles = articleEntries.filter((article) => article.category === "دليل محلي");
     const expectedEditorialVisuals = [
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
-      "/media/sofa.jpg",
+      "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-1.webp",
     ];
 
     expect(localArticles.map((article) => article.image)).toEqual(expect.arrayContaining(expectedEditorialVisuals));

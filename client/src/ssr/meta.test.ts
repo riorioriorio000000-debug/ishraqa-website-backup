@@ -32,7 +32,7 @@ describe("البيانات الوصفية للعرض الخادمي", () => {
   it("يطبع وصفًا عربيًا واضحًا ودون عبارة التنسيق القديمة للدليل المحلي", () => {
     const meta = getSsrHeadMeta("/articles/cleaning-jeddah");
 
-    expect(meta.description).toContain("دليل محلي لسكان جدة");
+    expect(meta.description).toContain("شركة الإشراقة");
     expect(meta.description).toContain("بدء التواصل عبر واتساب");
     expect(meta.description).not.toContain("قبل تنسيق الموعد");
     expect(meta.description.length).toBeLessThanOrEqual(160);
@@ -56,7 +56,7 @@ describe("البيانات الوصفية للعرض الخادمي", () => {
     expect(meta.title).toContain("تنظيف منازل");
     expect(meta.title).toContain("جدة");
     expect(meta.description).toContain("واتساب");
-    expect(meta.image).toContain("/media/");
+    expect(meta.image).toContain("/manus-storage/");
     expect(meta.ogType).toBe("article");
     expect(getSitemapPaths()).toContain(path);
   });

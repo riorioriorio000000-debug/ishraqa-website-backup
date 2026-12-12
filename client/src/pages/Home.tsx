@@ -9,11 +9,11 @@ import { siteFaqs } from "@/data/siteFaq";
 import { serviceMedia } from "@/data/serviceMedia";
 
 const assets = {
-  hero: { src: "/media/cleaning-tools.png", srcSet: "/media/cleaning-tools.png 360w, /media/cleaning-tools.png 720w", sizes: "(max-width: 640px) 82vw, 427px" },
+  hero: { src: serviceMedia.cleaning.image, srcSet: `${serviceMedia.cleaning.image} 720w`, sizes: "(max-width: 640px) 82vw, 427px" },
   map: { src: "/media/coverage-map.webp", sizes: "(max-width: 640px) 88vw, 380px" },
-  cleaning: { src: "/media/cleaning-tools.png", srcSet: "/media/cleaning-tools.png 360w, /media/cleaning-tools.png 720w", sizes: "(max-width: 640px) 40vw, 240px" },
-  maintenance: { src: "/media/ac.jpg", srcSet: "/media/ac.jpg 360w, /media/ac.jpg 720w", sizes: "(max-width: 640px) 62vw, 420px" },
-  moving: { src: "/media/sofa-detail.jpg", srcSet: "/media/sofa-detail.jpg 360w, /media/sofa-detail.jpg 720w", sizes: "(max-width: 640px) 40vw, 240px" },
+  cleaning: { src: serviceMedia.cleaning.image, srcSet: `${serviceMedia.cleaning.image} 720w`, sizes: "(max-width: 640px) 40vw, 240px" },
+  maintenance: { src: serviceMedia.ac.image, srcSet: `${serviceMedia.ac.image} 720w`, sizes: "(max-width: 640px) 62vw, 420px" },
+  moving: { src: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-3.webp", srcSet: "/manus-storage/public/async-images/hcLQ0fhYLJi6yLFjuR9f5k/image-3.webp 720w", sizes: "(max-width: 640px) 40vw, 240px" },
 };
 const services = [
   { icon: HomeIcon, number: "01", title: "تنظيف المنازل", image: assets.cleaning, text: "تنظيف يومي وعميق للمنازل والشقق والمساحات التي تحتاج عناية منتظمة." },
