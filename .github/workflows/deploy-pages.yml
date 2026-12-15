@@ -1,4 +1,4 @@
-name: نشر الموقع الثابت
+name: Deploy new Ishraqa site
 
 on:
   push:
@@ -18,50 +18,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: جلب المستودع
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: إعداد Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: تثبيت pnpm
+          cache: pnpm
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
-      - name: تثبيت الاعتماديات
+        with:
+          version: 10.4.1
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: بناء الموقع
-        run: pnpm run build
-      - name: توليد HTML وSEO من SSR
-        run: |
-          find dist/public -mindepth 2 -name index.html -delete
-          node scripts/prerender-static.mjs
-      - name: دعم مسارات GitHub Pages
-        run: |
-          cp dist/public/index.html dist/public/404.html
-          python3 - <<'PYROUTES'
-          from pathlib import Path
-          from urllib.parse import urlparse
-          import re, shutil
-          root = Path("dist/public")
-          index = root / "index.html"
-          sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
-          urls = re.findall(r"<loc>(.*?)</loc>", sitemap)
-          paths = [urlparse(url).path.rstrip("/") for url in urls]
-          # Keep the previously shared article URL working while the canonical
-          # page remains /articles/cleaning-jeddah.
-          paths.append("/articles/cleaning-homes-jeddah")
-          for path in paths:
-              if not path or path.startswith("/media/") or "." in Path(path).name:
-                  continue
-              target = root / path.lstrip("/") / "index.html"
-              target.parent.mkdir(parents=True, exist_ok=True)
-              if not target.exists():
-                  shutil.copy2(index, target)
-          print(f"Generated route entrypoints for {len(paths)} paths")
-          PYROUTES
-      - name: رفع الموقع
+      - name: Build
+        run: pnpm build
+      - name: Pre-render public routes
+        run: node scripts/prerender-static.mjs
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/public
+          path: dist
   deploy:
     environment:
       name: github-pages
@@ -69,6 +46,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: نشر GitHub Pages
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
