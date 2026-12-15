@@ -90,9 +90,10 @@ export function expandKeywordLists(html, seed) {
   return html.replace(/<ul class="ac-kw">[\s\S]*?<\/ul>/g, () => {
     const items = shuffle(phrases(), rnd)
       .map((t) => {
-        const size = (0.8 + rnd() * 0.5).toFixed(2);
+        const size = (0.5 + rnd() * 0.2).toFixed(2); // 0.50rem – 0.70rem (أصغر من قبل)
         const color = PALETTES.light[Math.floor(rnd() * PALETTES.light.length)];
-        return `<li style="font-size:${size}em;color:${color}">${t}</li>`;
+        // بدون إطار دائري ولا حشوة
+        return `<li style="font-size:${size}rem;color:${color};border:0;border-radius:0;padding:0">${t}</li>`;
       })
       .join("");
     return `<ul class="ac-kw">${items}</ul>`;
