@@ -121,6 +121,17 @@ function seo(filename, html) {
     const href = filename === "index.html" ? `${base}/` : `${base}/${filename}`;
     html = html.replace("</head>", `<link rel="canonical" href="${href}">\n</head>`);
   }
+  // أيقونة الموقع (تظهر في تبويب المتصفح ونتائج البحث) وصورة المشاركة
+  if (!/rel="icon"/.test(html)) {
+    html = html.replace("</head>", `<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n</head>`);
+  }
+  if (!/property="og:image"/.test(html) && filename !== "article-template.html") {
+    const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
+    const im = CARD_IMG[key] ? IMAGES[CARD_IMG[key]] : null;
+    const base = "https://al-eshraqa.co";
+    const src = im ? `${base}${encodeURI(im.local)}` : `${base}/icon-512.png`;
+    html = html.replace("</head>", `<meta property="og:image" content="${src}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${src}">\n</head>`);
+  }
   return html;
 }
 
@@ -147,7 +158,7 @@ for (const [filename, html] of Object.entries(built)) {
   await mkdir(dirname(join(root, filename)), { recursive: true });
   await writeFile(join(root, filename), html);
 }
-for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest", "googled154ef592ec897c6.html"]) {
+for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest", "googled154ef592ec897c6.html", "favicon.ico", "favicon-48.png", "favicon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
   await cp(join(publicDir, file), join(dist, file));
 }
 await cp(join(publicDir, "images"), join(dist, "images"), { recursive: true });

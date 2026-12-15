@@ -44,7 +44,7 @@ function renderFig(key, images) {
   return `<figure><img src="${imgUrl(im.file, 1000)}" alt="${esc(im.alt)}" title="${esc(im.title || im.alt)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><figcaption>${esc(im.alt)} — الصورة من <a href="${pageUrl(im.file)}" rel="noopener" target="_blank">ويكيميديا كومنز</a></figcaption></figure>`;
 }
 
-function articlePage(template, a, body, all) {
+function articlePage(template, a, body, all, images) {
   const url = `${SITE}/${a.slug}.html`;
   const more = all
     .filter((x) => x.slug !== a.slug)
@@ -57,13 +57,14 @@ function articlePage(template, a, body, all) {
     description: a.summary,
     inLanguage: "ar",
     keywords: a.keywords.join("، "),
+    image: [`${SITE}${encodeURI(images[a.cover].local)}`],
     mainEntityOfPage: url,
     publisher: { "@type": "Organization", name: "خدمات الإشراقة المنزلية", url: SITE },
   };
   let html = template;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(a.main)}</title>`);
   html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(a.summary)}">`);
-  html = html.replace("</head>", `<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(a.main)}">\n<meta property="og:description" content="${esc(a.summary)}">\n<meta property="og:url" content="${url}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>\n${ARTICLE_CSS}\n</head>`);
+  html = html.replace("</head>", `<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(a.main)}">\n<meta property="og:description" content="${esc(a.summary)}">\n<meta property="og:url" content="${url}">\n<meta property="og:type" content="article">\n<meta property="og:image" content="${SITE}${encodeURI(images[a.cover].local)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${SITE}${encodeURI(images[a.cover].local)}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>\n${ARTICLE_CSS}\n</head>`);
   const main = `<section class="top"><h1 class="sp">${esc(a.main)}</h1><p class="lead">${esc(a.summary)}</p></section><section class="light"><article class="art">\n${body}\n<div class="more"><h2>مقالات أخرى من الإشراقة</h2><ul>${more}<li><a href="articles.html">كل المقالات</a></li><li><a href="contact.html">تواصل معنا</a></li></ul></div></article></section>`;
   const re = /<section class="top">[\s\S]*?<\/article><\/section>/;
   if (!re.test(html)) throw new Error("لم أجد منطقة المقال في القالب");
@@ -102,7 +103,7 @@ export async function buildArticles({ root, dist, templateHtml, listingHtml, wri
     })(false));
     body = body.replace(/<\/p>\s*<p>[\s\S]*?<\/p>/, (x) => `${x}\n${buildArticleMarquee(marqueeWords(a), a.slug)}`);
     let n = 0;
-    const page = articlePage(templateHtml, a, body, index).replace(/<div class="xm( r)?" aria-hidden="true"><div data-k="3">[\s\S]*?<\/div><\/div>/g, (_, r) =>
+    const page = articlePage(templateHtml, a, body, index, images).replace(/<div class="xm( r)?" aria-hidden="true"><div data-k="3">[\s\S]*?<\/div><\/div>/g, (_, r) =>
       buildArticleMarquee(marqueeWords(a), a.slug + n++, r ? "r" : ""),
     );
     files.push([`${a.slug}.html`, page]);
