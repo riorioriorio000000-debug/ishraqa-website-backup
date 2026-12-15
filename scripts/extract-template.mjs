@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { expandMarquees, expandKeywordLists } from "./seo-expand.mjs";
-import { buildArticles } from "./articles.mjs";
+import { buildArticles, imgTag } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = await readFile(join(root, "template-source.html"), "utf8");
@@ -52,7 +52,7 @@ function customize(page) {
   return html;
 }
 
-// صور بطاقات الخدمات: تُحدَّد الخدمة من رابط "فتح الخدمة" داخل البطاقة
+// صور الموقع: تُحدَّد الخدمة من رابط "فتح الخدمة" داخل البطاقة، والمفاتيح معرّفة في articles/images.json
 const SERVICE_ARTICLE = {
   "ac-cleaning": "ac-cleaning-jeddah", "ac-repair": "ac-repair-jeddah",
   "gas-oven-cleaning": "gas-oven-cleaning-jeddah", "gas-oven-repair": "gas-oven-repair-taif",
@@ -60,18 +60,43 @@ const SERVICE_ARTICLE = {
   "moquette-installation": "moquette-installation-taif", "drain-unclogging": "drain-unclogging-jeddah",
   "sofa-cleaning": "sofa-cleaning-jeddah", "tank-cleaning": "tank-cleaning-taif",
 };
+const IMAGES = JSON.parse(await readFile(join(root, "articles/images.json"), "utf8"));
+const CARD_IMG = {
+  "ac-cleaning": "ac_steam", "ac-repair": "ac_gauges", "gas-oven-cleaning": "stove_card", "gas-oven-repair": "oven_repair",
+  "carpet-washing": "carpet_local", "furniture-moving": "movers", "moquette-installation": "svc_moquette_installation",
+  "drain-unclogging": "svc_drain_unclogging", "sofa-cleaning": "sofa", "tank-cleaning": "tank_blue",
+};
+// صورة إضافية داخل صفحة كل خدمة (غير صورة البطاقة)
+const PAGE_IMG = {
+  "ac-cleaning": "ac_filter", "ac-repair": "ac_repair", "gas-oven-cleaning": "stove_ba", "gas-oven-repair": "oven_repair",
+  "carpet-washing": "carpet_local", "furniture-moving": "movers",
+};
+const NOUP = ' onclick="event.stopImmediatePropagation()" style="cursor:default"';
+const slot = (key, cls = "ph wm") => `<div class="${cls}"${NOUP}>${imgTag(IMAGES[key])}</div>`;
+const SVC_FIG_CSS = "<style>.svc-fig{padding:6vh 5vw}.svc-fig figure{margin:0 auto;max-width:860px}.svc-fig img{display:block;width:100%;height:auto;border-radius:18px;max-height:520px;object-fit:cover}.svc-fig figcaption{font-size:.85rem;line-height:1.7;opacity:.8;margin-top:8px;text-align:center}</style>";
 
 function serviceImages(filename, html) {
   html = html.replace(/<article class="ac[ "][\s\S]*?<\/article>/g, (card) => {
     const key = card.match(/href="service-([a-z-]+)\.html"/)?.[1];
-    if (!SERVICE_ARTICLE[key]) return card;
-    const title = card.match(/<h[23] class="ac-t">([^<]*)</)?.[1] ?? "";
-    return card.replace(/<div class="ph"[^>]*><svg[\s\S]*?<\/svg><\/div>/,
-      () => `<div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="/img/services/${key}.jpg" alt="${title} في جدة والطائف" loading="lazy"></div>`);
+    if (!CARD_IMG[key]) return card;
+    return card.replace(/<div class="ph"[^>]*><svg[\s\S]*?<\/svg><\/div>/, () => slot(CARD_IMG[key]));
   });
   const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
   if (SERVICE_ARTICLE[key]) {
     html = html.replace("</main>", () => `<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p></main>`);
+  }
+  if (PAGE_IMG[key]) {
+    const im = IMAGES[PAGE_IMG[key]];
+    const fig = `<section class="light svc-fig"><figure>${imgTag(im)}<figcaption>${im.caption}</figcaption></figure></section>`;
+    html = html.replace('<div class="xm', () => `${fig}<div class="xm`).replace("</head>", () => `${SVC_FIG_CSS}</head>`);
+  }
+  if (filename === "index.html") {
+    // معرض الأعمال (3 إطارات) وقبل/بعد
+    const gal = { pl: "ac_filter", mid: "oven_repair", pr: "carpet_local" };
+    for (const [id, k] of Object.entries(gal)) {
+      html = html.replace(new RegExp(`(id="${id}">(?:<div class="tb">.*?</div>)?)<div class="ph"><svg[\\s\\S]*?</svg></div>`), (_, pre) => pre + slot(k, "ph"));
+    }
+    html = html.replace('<div class="ph a"></div><div class="ph b"></div>', () => `${slot("stove_before", "ph a")}${slot("stove_after", "ph b")}`);
   }
   return html;
 }
@@ -110,7 +135,29 @@ for (const [filename, html] of Object.entries(built)) {
 for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest"]) {
   await cp(join(publicDir, file), join(dist, file));
 }
-await cp(join(publicDir, "img"), join(dist, "img"), { recursive: true });
-await cp(join(publicDir, "img"), join(root, "img"), { recursive: true });
+await cp(join(publicDir, "images"), join(dist, "images"), { recursive: true });
+await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
+
+// خريطة الموقع: نضيف صور كل صفحة (العنوان والوصف) لتسهيل فهرستها في بحث الصور
+{
+  const SITE_URL = "https://al-eshraqa.co";
+  const xesc = (t) => t.replace(/&amp;/g, "&").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const attr = (tag, n) => tag.match(new RegExp(`${n}="([^"]*)"`))?.[1] ?? "";
+  let sm = await readFile(join(publicDir, "sitemap.xml"), "utf8");
+  sm = sm.replace(/<image:image>[\s\S]*?<\/image:image>/g, "").replace(/<url><loc>([^<]*)<\/loc>[^<]*(?:<[^u/][^>]*>[^<]*)*<\/url>/g, (m, loc) => `<url><loc>${loc}</loc></url>`);
+  if (!sm.includes("xmlns:image")) sm = sm.replace("<urlset ", '<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ');
+  sm = sm.replace(/<url><loc>([^<]*)<\/loc><\/url>/g, (m, loc) => {
+    const name = loc.replace(`${SITE_URL}/`, "") || "index.html";
+    const html = built[name];
+    if (!html) return m;
+    const seen = new Set();
+    const imgs = [...html.matchAll(/<img [^>]*src="(\/images\/[^"]+)"[^>]*>/g)]
+      .filter((x) => !seen.has(x[1]) && seen.add(x[1]))
+      .map((x) => `<image:image><image:loc>${SITE_URL}${x[1]}</image:loc><image:title>${xesc(attr(x[0], "title"))}</image:title><image:caption>${xesc(attr(x[0], "alt"))}</image:caption></image:image>`);
+    return `<url><loc>${loc}</loc>${imgs.join("")}</url>`;
+  });
+  await writeFile(join(publicDir, "sitemap.xml"), sm);
+  await writeFile(join(dist, "sitemap.xml"), sm);
+}
 await cp(join(dist, "index.html"), join(dist, "404.html"));
 console.log(`Extracted ${Object.keys(pages).length} template pages with Ishraqa data`);

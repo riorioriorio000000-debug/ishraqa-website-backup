@@ -26,13 +26,22 @@ const ARTICLE_CSS = `<style>
 .art .more a{color:inherit}
 </style>`;
 
-const imgSrc = (im, width) => (im.local ? im.local : imgUrl(im.file, width));
+const imgSrc = (im, width) => (im.local ? encodeURI(im.local) : imgUrl(im.file, width));
+
+// وسم صورة محلية بوصف وعنوان بحثيين وأبعاد (تفيد الفهرسة وتمنع قفز الصفحة)
+export function imgTag(im, extra = "") {
+  return `<img src="${encodeURI(im.local)}" alt="${esc(im.alt)}" title="${esc(im.title || im.alt)}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async"${extra}>`;
+}
 
 function renderFig(key, images) {
   const im = images[key];
   if (!im) throw new Error(`صورة غير معرّفة: ${key}`);
-  if (im.local) return `<figure><img src="${im.local}" alt="${esc(im.alt)}" width="600" height="450" loading="lazy" decoding="async"><figcaption>${esc(im.alt)}</figcaption></figure>`;
-  return `<figure><img src="${imgUrl(im.file, 1000)}" alt="${esc(im.alt)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><figcaption>${esc(im.alt)} — الصورة من <a href="${pageUrl(im.file)}" rel="noopener" target="_blank">ويكيميديا كومنز</a></figcaption></figure>`;
+  if (im.local) {
+    const portrait = im.h > im.w * 1.1;
+    const style = `aspect-ratio:${im.w}/${im.h};height:auto;object-fit:cover${portrait ? ";max-width:380px;margin-inline:auto" : ""}`;
+    return `<figure>${imgTag(im, ` style="${style}"`)}<figcaption>${esc(im.caption || im.alt)}</figcaption></figure>`;
+  }
+  return `<figure><img src="${imgUrl(im.file, 1000)}" alt="${esc(im.alt)}" title="${esc(im.title || im.alt)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><figcaption>${esc(im.alt)} — الصورة من <a href="${pageUrl(im.file)}" rel="noopener" target="_blank">ويكيميديا كومنز</a></figcaption></figure>`;
 }
 
 function articlePage(template, a, body, all) {
@@ -65,7 +74,7 @@ function cardHtml(a, i, images) {
   const cover = images[a.cover];
   const id = `ad${i + 1}`;
   const side = i % 2 === 0 ? "l" : "r";
-  return `<article class="ac rv" data-a="${side}"><h2 class="ac-t">${esc(a.main)}</h2><div class="ac-box"><div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="${imgSrc(cover, 700)}" alt="${esc(a.main)}" loading="lazy" decoding="async" onerror="this.remove()"></div><div class="ac-desc" id="${id}" aria-hidden="true"><p>${esc(a.card)}</p>${keywordListHtml(a.keywords, a.slug)}</div></div><div class="ac-tabs"><a class="ac-tab ac-open" href="${a.slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>فتح المقالة</span></a><button class="ac-tab ac-info" type="button" aria-expanded="false" aria-controls="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>وصف المقالة</span></button></div></article>`;
+  return `<article class="ac rv" data-a="${side}"><h2 class="ac-t">${esc(a.main)}</h2><div class="ac-box"><div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="${imgSrc(cover, 700)}" alt="${esc(cover.alt || a.main)}" title="${esc(cover.title || a.main)}"${cover.w ? ` width="${cover.w}" height="${cover.h}"` : ""} loading="lazy" decoding="async" onerror="this.remove()"></div><div class="ac-desc" id="${id}" aria-hidden="true"><p>${esc(a.card)}</p>${keywordListHtml(a.keywords, a.slug)}</div></div><div class="ac-tabs"><a class="ac-tab ac-open" href="${a.slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>فتح المقالة</span></a><button class="ac-tab ac-info" type="button" aria-expanded="false" aria-controls="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>وصف المقالة</span></button></div></article>`;
 }
 
 export async function buildArticles({ root, dist, templateHtml, listingHtml, write }) {
