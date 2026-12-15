@@ -67,7 +67,7 @@ function serviceImages(filename, html) {
     if (!SERVICE_ARTICLE[key]) return card;
     const title = card.match(/<h[23] class="ac-t">([^<]*)</)?.[1] ?? "";
     return card.replace(/<div class="ph"[^>]*><svg[\s\S]*?<\/svg><\/div>/,
-      () => `<div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="/img/services/${key}.svg" alt="${title} في جدة والطائف" loading="lazy"></div>`);
+      () => `<div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="/img/services/${key}.jpg" alt="${title} في جدة والطائف" loading="lazy"></div>`);
   });
   const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
   if (SERVICE_ARTICLE[key]) {

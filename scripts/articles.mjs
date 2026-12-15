@@ -72,6 +72,12 @@ export async function buildArticles({ root, dist, templateHtml, listingHtml, wri
   const index = JSON.parse(await readFile(join(root, "articles/index.json"), "utf8"));
   const images = JSON.parse(await readFile(join(root, "articles/images.json"), "utf8"));
   const files = [];
+  const marquee = JSON.parse(await readFile(join(root, "articles/marquee.json"), "utf8"));
+  // كلمات كل مقال: الخدمة × المدينة، ثم أحياء متنوعة
+  const marqueeWords = (a) => {
+    const m = marquee[a.slug];
+    return [...new Set([...a.keywords, ...m.terms.map((t) => `${t} ب${m.city === "الطائف" ? "الطائف" : "جدة"}`), ...m.hoods.map((h, i) => `${m.terms[i % m.terms.length]} حي ${h}`)])];
+  };
 
   for (const a of index) {
     let body = await readFile(join(root, "articles", `${a.slug}.html`), "utf8");
@@ -85,8 +91,12 @@ export async function buildArticles({ root, dist, templateHtml, listingHtml, wri
       done = true;
       return p.replace(a.main, `<strong class="kw">${a.main}</strong>`);
     })(false));
-    body = body.replace(/<\/p>\s*<p>[\s\S]*?<\/p>/, (x) => `${x}\n${buildArticleMarquee(a.keywords, a.slug)}`);
-    files.push([`${a.slug}.html`, articlePage(templateHtml, a, body, index)]);
+    body = body.replace(/<\/p>\s*<p>[\s\S]*?<\/p>/, (x) => `${x}\n${buildArticleMarquee(marqueeWords(a), a.slug)}`);
+    let n = 0;
+    const page = articlePage(templateHtml, a, body, index).replace(/<div class="xm( r)?" aria-hidden="true"><div data-k="3">[\s\S]*?<\/div><\/div>/g, (_, r) =>
+      buildArticleMarquee(marqueeWords(a), a.slug + n++, r ? "r" : ""),
+    );
+    files.push([`${a.slug}.html`, page]);
   }
 
   // صفحة القائمة: نستبدل شبكة البطاقات فقط

@@ -8,87 +8,87 @@
     "alt": "نافورة الملك فهد في جدة"
   },
   "mop_bucket": {
-    "file": "Janitor's bucket with mop.jpg",
-    "alt": "دلو تنظيف مع ممسحة"
+    "local": "/img/services/sofa-cleaning.jpg",
+    "alt": "كنب في غرفة جلوس"
   },
   "ac_daikin": {
-    "file": "DAIKIN AIR CONDITIONER INDOOR UNIT.jpg",
-    "alt": "وحدة مكيف سبلت داخلية معلقة على الجدار"
+    "local": "/img/services/ac-cleaning.jpg",
+    "alt": "غسل أجزاء المكيفات"
   },
   "ac_panasonic": {
-    "file": "Panasonic AIR CONDITIONER INDOOR UNIT CS-C10KJ2 (2).jpg",
-    "alt": "وحدة تكييف داخلية من نوع سبلت"
+    "local": "/img/services/ac-repair.jpg",
+    "alt": "قياس ضغط غاز المكيف"
   },
   "carpet_steam": {
-    "file": "Carpet steam cleaning.jpg",
-    "alt": "تجهيزات غسل السجاد عند العميل"
+    "local": "/img/services/carpet-washing.jpg",
+    "alt": "سجاد منشور ليجف"
   },
   "carpet_machine": {
-    "file": "Carpet Cleaning Machine Rug Doctor.jpg",
-    "alt": "جهاز غسل سجاد بالسحب"
+    "local": "/img/services/carpet-washing.jpg",
+    "alt": "سجاد منشور ليجف"
   },
   "sofa": {
-    "file": "Couch-furniture-living-room-sofa (24300293356).jpg",
-    "alt": "كنبة في غرفة جلوس"
+    "local": "/img/services/sofa-cleaning.jpg",
+    "alt": "كنب في غرفة جلوس"
   },
   "tank_blue": {
-    "file": "Blue plastic water tank 2.jpg",
-    "alt": "خزان مياه بلاستيكي أزرق"
+    "local": "/img/services/tank-cleaning.jpg",
+    "alt": "خزان مياه بلاستيكي"
   },
   "tank_grp": {
-    "file": "GRP TANK.jpg",
-    "alt": "خزان مياه أسطواني أفقي"
+    "local": "/img/services/tank-cleaning.jpg",
+    "alt": "خزان مياه بلاستيكي"
   },
   "oven_flame": {
-    "file": "Gas oven flame.jpg",
-    "alt": "شعلة غاز زرقاء داخل فرن"
+    "local": "/img/services/gas-oven-repair.jpg",
+    "alt": "لهب شعلات الغاز"
   },
   "stove": {
-    "file": "Cooking gas stove.jpg",
-    "alt": "موقد غاز للطبخ"
+    "local": "/img/services/gas-oven-cleaning.jpg",
+    "alt": "طبق داخل فرن"
   },
   "taif_rose": {
     "file": "Damask rosa.jpg",
     "alt": "وردة جورية، وهي من أنواع الورد المعروفة بالورد الطائفي"
   },
   "svc_ac_cleaning": {
-    "local": "/img/services/ac-cleaning.svg",
-    "alt": "رسم توضيحي: تنظيف مكيف سبلت"
+    "local": "/img/services/ac-cleaning.jpg",
+    "alt": "غسل أجزاء المكيفات"
   },
   "svc_ac_repair": {
-    "local": "/img/services/ac-repair.svg",
-    "alt": "رسم توضيحي: صيانة مكيف سبلت"
+    "local": "/img/services/ac-repair.jpg",
+    "alt": "قياس ضغط غاز المكيف"
   },
   "svc_gas_oven_cleaning": {
-    "local": "/img/services/gas-oven-cleaning.svg",
-    "alt": "رسم توضيحي: تنظيف فرن غاز"
+    "local": "/img/services/gas-oven-cleaning.jpg",
+    "alt": "طبق داخل فرن"
   },
   "svc_gas_oven_repair": {
-    "local": "/img/services/gas-oven-repair.svg",
-    "alt": "رسم توضيحي: صيانة فرن غاز"
+    "local": "/img/services/gas-oven-repair.jpg",
+    "alt": "لهب شعلات الغاز"
   },
   "svc_carpet_washing": {
-    "local": "/img/services/carpet-washing.svg",
-    "alt": "رسم توضيحي: غسل السجاد"
+    "local": "/img/services/carpet-washing.jpg",
+    "alt": "سجاد منشور ليجف"
   },
   "svc_furniture_moving": {
-    "local": "/img/services/furniture-moving.svg",
-    "alt": "رسم توضيحي: نقل العفش"
+    "local": "/img/services/furniture-moving.jpg",
+    "alt": "صندوق مغلف للنقل"
   },
   "svc_moquette_installation": {
-    "local": "/img/services/moquette-installation.svg",
-    "alt": "رسم توضيحي: تركيب الموكيت"
+    "local": "/img/services/moquette-installation.jpg",
+    "alt": "غرفة جلوس بأرضية مفروشة"
   },
   "svc_drain_unclogging": {
-    "local": "/img/services/drain-unclogging.svg",
-    "alt": "رسم توضيحي: تسليك المجاري"
+    "local": "/img/services/drain-unclogging.jpg",
+    "alt": "تسليك أنبوب صرف"
   },
   "svc_sofa_cleaning": {
-    "local": "/img/services/sofa-cleaning.svg",
-    "alt": "رسم توضيحي: تنظيف الكنب"
+    "local": "/img/services/sofa-cleaning.jpg",
+    "alt": "كنب في غرفة جلوس"
   },
   "svc_tank_cleaning": {
-    "local": "/img/services/tank-cleaning.svg",
-    "alt": "رسم توضيحي: تنظيف خزان المياه"
+    "local": "/img/services/tank-cleaning.jpg",
+    "alt": "خزان مياه بلاستيكي"
   }
 }

@@ -114,8 +114,8 @@ export function keywordListHtml(items, seed) {
 }
 
 // شريط متحرك بكلمات المقال نفسه داخل النص
-export function buildArticleMarquee(keywords, seed) {
+export function buildArticleMarquee(keywords, seed, variant = "") {
   const rnd = seeded(`${seed}|am`);
-  const unit = styledSpans(shuffle(keywords, rnd), rnd, PALETTES.light);
-  return `<div class="xm" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
+  const unit = styledSpans(shuffle(keywords, rnd), rnd, variant === "r" ? PALETTES.blue : PALETTES.light);
+  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
 }
