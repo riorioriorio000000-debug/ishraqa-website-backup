@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "node scripts/extract-template.mjs && node scripts/owner-tools.mjs",
+    "build": "node scripts/extract-template.mjs",
     "preview": "vite preview --host"
   },
   "devDependencies": {
