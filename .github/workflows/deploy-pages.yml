@@ -32,8 +32,6 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
-      - name: Pre-render public routes
-        run: node scripts/prerender-static.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
