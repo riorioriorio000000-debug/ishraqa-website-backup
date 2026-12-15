@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { expandMarquees, expandKeywordLists, buildArticleMarquee } from "./seo-expand.mjs";
 import { buildArticles, imgTag } from "./articles.mjs";
+import { addTabbar } from "./tabbar.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = await readFile(join(root, "template-source.html"), "utf8");
@@ -176,6 +177,8 @@ const articleFiles = await buildArticles({
 });
 // قالب المقال أداة داخلية: لا يُفهرس
 built["article-template.html"] = built["article-template.html"].replace("</head>", '<meta name="robots" content="noindex">\n</head>');
+
+for (const [filename, html] of Object.entries(built)) built[filename] = addTabbar(filename, html);
 
 for (const [filename, html] of Object.entries(built)) {
   await mkdir(dirname(join(dist, filename)), { recursive: true });
