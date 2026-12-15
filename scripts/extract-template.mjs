@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { expandMarquees, expandKeywordLists } from "./seo-expand.mjs";
+import { buildArticles } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = await readFile(join(root, "template-source.html"), "utf8");
@@ -39,6 +40,8 @@ function customize(page) {
     .replaceAll("@@XJS@@", data.xjs)
     .replaceAll("@@LOGO@@", data.logo);
   for (const [from, to] of replacements) html = html.split(from).join(to);
+  // سكربت المعاينة القديم كان يلغي التنقل بين صفحات .html خارج إطار المعاينة فتتعطل الروابط الداخلية
+  html = html.replace(/<script>[^<]*parent\.postMessage\(\{go:h\},'\*'\)[^<]*<\/script>/g, "");
   html = html.replaceAll("شركة تنظيف بجدة بجدة", "شركة تنظيف بجدة");
   html = html.replaceAll("شركة صيانة بجدة بجدة", "شركة صيانة بجدة");
   html = html.replaceAll("شركة صيانة مكيفات بجدة بجدة", "شركة صيانة مكيفات بجدة");
@@ -57,8 +60,23 @@ function seo(filename, html) {
 }
 
 await mkdir(dist, { recursive: true });
-for (const [filename, page] of Object.entries(pages)) {
-  const html = seo(filename, customize(page));
+const built = {};
+for (const [filename, page] of Object.entries(pages)) built[filename] = seo(filename, customize(page));
+
+// المقالات الحقيقية (articles/) تستبدل بطاقات القالب وتولّد صفحة لكل مقال
+const articleFiles = await buildArticles({
+  root,
+  dist,
+  templateHtml: built["article-template.html"],
+  listingHtml: built["articles.html"],
+  write: async (name, html) => {
+    built[name] = html;
+  },
+});
+// قالب المقال أداة داخلية: لا يُفهرس
+built["article-template.html"] = built["article-template.html"].replace("</head>", '<meta name="robots" content="noindex">\n</head>');
+
+for (const [filename, html] of Object.entries(built)) {
   await mkdir(dirname(join(dist, filename)), { recursive: true });
   await writeFile(join(dist, filename), html);
   await mkdir(dirname(join(root, filename)), { recursive: true });
