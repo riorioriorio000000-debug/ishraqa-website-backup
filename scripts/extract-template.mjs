@@ -115,6 +115,12 @@ function seo(filename, html) {
   const isArticle = filename === "articles.html" || filename === "article-template.html";
   html = expandMarquees(html, filename, { forceInject: isArticle });
   html = expandKeywordLists(html, filename);
+  // رابط أساسي (canonical) لكل صفحة لتسهيل الفهرسة، ما عدا القوالب الداخلية
+  if (filename !== "article-template.html" && !/rel="canonical"/.test(html) && !/name="robots"/.test(html)) {
+    const base = "https://al-eshraqa.co";
+    const href = filename === "index.html" ? `${base}/` : `${base}/${filename}`;
+    html = html.replace("</head>", `<link rel="canonical" href="${href}">\n</head>`);
+  }
   return html;
 }
 
@@ -141,7 +147,7 @@ for (const [filename, html] of Object.entries(built)) {
   await mkdir(dirname(join(root, filename)), { recursive: true });
   await writeFile(join(root, filename), html);
 }
-for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest"]) {
+for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest", "googled154ef592ec897c6.html"]) {
   await cp(join(publicDir, file), join(dist, file));
 }
 await cp(join(publicDir, "images"), join(dist, "images"), { recursive: true });
