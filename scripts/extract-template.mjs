@@ -97,6 +97,15 @@ function serviceImages(filename, html) {
       html = html.replace(new RegExp(`(id="${id}">(?:<div class="tb">.*?</div>)?)<div class="ph"><svg[\\s\\S]*?</svg></div>`), (_, pre) => pre + slot(k, "ph"));
     }
     html = html.replace('<div class="ph a"></div><div class="ph b"></div>', () => `${slot("stove_before", "ph a")}${slot("stove_after", "ph b")}`);
+    // سكربت القالب كان يمسح محتوى خانات قبل/بعد ويعيد الأيقونة عند التحميل: نستثني الخانات التي فيها صورة
+    html = html.replace("'.card .ph,.ba .ph'", () => "'.card .ph:not(:has(img)),.ba .ph:not(:has(img))'");
+    // الشريط الأفقي المتحرك: الإطارات تُبنى بالسكربت بأيقونة فارغة، فنمرر لها صوراً بالترتيب (أفران، مكيفات، سجاد، عفش، موكيت)
+    const TR = ["oven_repair", "ac_filter", "carpet_local", "movers", "svc_moquette_installation"].map((k) => imgTag(IMAGES[k]));
+    const trSlot = `<div class="ph wm"${NOUP}>'+TRIMG[i]+'</div>`;
+    const phIcon = `<div class="ph">'+ICON+'</div>`;
+    if (!html.includes(phIcon)) throw new Error("لم أجد إطارات الشريط المتحرك في السكربت");
+    html = html.replace("T.forEach(function(t,i){", () => `var TRIMG=${JSON.stringify(TR)};T.forEach(function(t,i){`);
+    html = html.split(phIcon).join(trSlot);
   }
   return html;
 }
