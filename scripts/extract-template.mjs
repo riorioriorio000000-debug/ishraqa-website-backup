@@ -1,0 +1,58 @@
+import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
+import { join, dirname } from "node:path";
+
+const root = new URL("../", import.meta.url).pathname;
+const source = await readFile(join(root, "template-source.html"), "utf8");
+const jsonText = source.match(/<script id="d" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
+if (!jsonText) throw new Error("Template data block was not found");
+const data = JSON.parse(jsonText);
+const publicDir = join(root, "public");
+const dist = join(root, "dist");
+const pages = data.pages;
+
+const replacements = [
+  ["الرياض وجدة", "جدة"],
+  ["الرياض", "جدة"],
+  ["بالرياض", "بجدة"],
+  ["في الرياض", "في جدة"],
+  ["966500000000", "966552610151"],
+  ["+966500000000", "+966552610151"],
+  ["info@example.com", "riorioriorio000000@gmail.com"],
+  ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك", "خدمات الإشراقة المنزلية"],
+  ["(نص تجريبي)", ""],
+  ["(أرقام تجريبية قابلة للتعديل)", "بيانات تعريفية عن نطاق الخدمة"],
+  ["نص تجريبي للفقرة الأولى من المقال.", "تعرف على خدمات شركة الإشراقة المنزلية في جدة وخيارات التواصل وطلب الخدمة."],
+  ["نص تجريبي للفقرة الثانية.", "نقدم خدمات منزلية منظمة في جدة مع معلومات واضحة عن نطاق العمل وطرق التواصل."],
+  ["عنوان فرعي آخر", "خدمات الإشراقة المنزلية في جدة"],
+  ["عنوان فرعي", "نبذة عن خدمات الإشراقة"],
+];
+
+function customize(page) {
+  let html = page
+    .replaceAll("@@CSS@@", data.css)
+    .replaceAll("@@XCSS@@", data.xcss)
+    .replaceAll("@@JS@@", data.js)
+    .replaceAll("@@XJS@@", data.xjs)
+    .replaceAll("@@LOGO@@", data.logo);
+  for (const [from, to] of replacements) html = html.split(from).join(to);
+  html = html.replaceAll("شركة تنظيف بجدة بجدة", "شركة تنظيف بجدة");
+  html = html.replaceAll("شركة صيانة بجدة بجدة", "شركة صيانة بجدة");
+  html = html.replaceAll("شركة صيانة مكيفات بجدة بجدة", "شركة صيانة مكيفات بجدة");
+  html = html.replaceAll("شركة تنظيف خزانات بجدة بجدة", "شركة تنظيف خزانات بجدة");
+  return html;
+}
+
+await mkdir(dist, { recursive: true });
+for (const [filename, page] of Object.entries(pages)) {
+  const html = customize(page);
+  await mkdir(dirname(join(dist, filename)), { recursive: true });
+  await writeFile(join(dist, filename), html);
+  await mkdir(dirname(join(root, filename)), { recursive: true });
+  await writeFile(join(root, filename), html);
+}
+for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest"]) {
+  await cp(join(publicDir, file), join(dist, file));
+}
+await cp(join(dist, "index.html"), join(dist, "404.html"));
+console.log(`Extracted ${Object.keys(pages).length} template pages with Ishraqa data`);
