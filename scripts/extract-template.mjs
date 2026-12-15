@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
-import { expandMarquees, expandKeywordLists } from "./seo-expand.mjs";
+import { expandMarquees, expandKeywordLists, buildArticleMarquee } from "./seo-expand.mjs";
 import { buildArticles, imgTag } from "./articles.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
@@ -71,11 +71,34 @@ const PAGE_IMG = {
   "ac-cleaning": "ac_filter", "ac-repair": "ac_repair", "gas-oven-cleaning": "stove_ba", "gas-oven-repair": "oven_repair",
   "carpet-washing": "carpet_local", "furniture-moving": "movers",
 };
+const ART_INDEX = JSON.parse(await readFile(join(root, "articles/index.json"), "utf8"));
+const ART_MARQUEE = JSON.parse(await readFile(join(root, "articles/marquee.json"), "utf8"));
+const SVC_ART_CSS = "<style>.art{max-width:860px;margin:0 auto}.art strong.kw{font-size:1.15em;font-weight:800}.art h2{margin:1.6em 0 .5em}.art h3{font:800 1.25rem/1.5 'Tajawal',sans-serif;margin:1.4em 0 .4em}.art p{line-height:1.95}.art .xm{margin:2em 0;overflow:hidden}</style>";
+const countWords = (h) => (h.replace(/<[^>]+>/g, " ").match(/[\u0600-\u06FFA-Za-z0-9]+/g) || []).length;
+// مقال خاص بصفحة كل خدمة (نص مستقل عن المقال الطويل) بنفس الكلمات البحثية ونظام الشريط
+async function serviceArticle(key) {
+  const a = ART_INDEX.find((x) => x.slug === SERVICE_ARTICLE[key]);
+  if (!a) return "";
+  let body = await readFile(join(root, "services-content", `${key}.html`), "utf8");
+  body += `\n<h2>كيف يبحث الناس عن ${a.main}؟</h2>\n<p>تتعدد صيغ البحث عن هذه الخدمة، ومن أكثرها: ${a.keywords.join("، ")}. ونقدم الخدمة في الطائف وجدة، والطائف مركز خدمتنا الرئيسي.</p>`;
+  const words = countWords(body);
+  console.log(`  service-${key}: ${words} words`);
+  if (words < 700) throw new Error(`service-${key} أقل من 700 كلمة`);
+  body = body.replace(/<p>[^<]*/g, ((done) => (p) => {
+    if (done || !p.includes(a.main)) return p;
+    done = true;
+    return p.replace(a.main, `<strong class="kw">${a.main}</strong>`);
+  })(false));
+  const m = ART_MARQUEE[a.slug];
+  const words2 = [...new Set([...a.keywords, ...m.terms.map((t) => `${t} ب${m.city === "الطائف" ? "الطائف" : "جدة"}`), ...m.hoods.map((h, i) => `${m.terms[i % m.terms.length]} حي ${h}`)])];
+  body = body.replace(/<\/p>/, (x) => `${x}\n${buildArticleMarquee(words2, "svc-" + key)}`);
+  return `<section class="light"><article class="art">\n${body}\n</article></section>`;
+}
 const NOUP = ' onclick="event.stopImmediatePropagation()" style="cursor:default"';
 const slot = (key, cls = "ph wm") => `<div class="${cls}"${NOUP}>${imgTag(IMAGES[key])}</div>`;
 const SVC_FIG_CSS = "<style>.svc-fig{padding:6vh 5vw}.svc-fig figure{margin:0 auto;max-width:860px}.svc-fig img{display:block;width:100%;height:auto;border-radius:18px;max-height:520px;object-fit:cover}.svc-fig figcaption{font-size:.85rem;line-height:1.7;opacity:.8;margin-top:8px;text-align:center}</style>";
 
-function serviceImages(filename, html) {
+async function serviceImages(filename, html) {
   html = html.replace(/<article class="ac[ "][\s\S]*?<\/article>/g, (card) => {
     const key = card.match(/href="service-([a-z-]+)\.html"/)?.[1];
     if (!CARD_IMG[key]) return card;
@@ -83,7 +106,9 @@ function serviceImages(filename, html) {
   });
   const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
   if (SERVICE_ARTICLE[key]) {
-    html = html.replace("</main>", () => `<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p></main>`);
+    const art = await serviceArticle(key);
+    html = html.replace("</head>", () => `${SVC_ART_CSS}</head>`);
+    html = html.replace("</main>", () => `${art}<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p></main>`);
   }
   if (PAGE_IMG[key]) {
     const im = IMAGES[PAGE_IMG[key]];
@@ -110,8 +135,8 @@ function serviceImages(filename, html) {
   return html;
 }
 
-function seo(filename, html) {
-  html = serviceImages(filename, html);
+async function seo(filename, html) {
+  html = await serviceImages(filename, html);
   const isArticle = filename === "articles.html" || filename === "article-template.html";
   html = expandMarquees(html, filename, { forceInject: isArticle });
   html = expandKeywordLists(html, filename);
@@ -137,7 +162,7 @@ function seo(filename, html) {
 
 await mkdir(dist, { recursive: true });
 const built = {};
-for (const [filename, page] of Object.entries(pages)) built[filename] = seo(filename, customize(page));
+for (const [filename, page] of Object.entries(pages)) built[filename] = await seo(filename, customize(page));
 
 // المقالات الحقيقية (articles/) تستبدل بطاقات القالب وتولّد صفحة لكل مقال
 const articleFiles = await buildArticles({
