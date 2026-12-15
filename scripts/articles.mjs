@@ -2,7 +2,7 @@
 // كل مقال: نص HTML (articles/<slug>.html) + بياناته في articles/index.json + الصور في articles/images.json
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { keywordListHtml } from "./seo-expand.mjs";
+import { keywordListHtml, buildArticleMarquee } from "./seo-expand.mjs";
 
 const SITE = "https://al-eshraqa.co";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -15,6 +15,8 @@ const pageUrl = (file) => `https://commons.wikimedia.org/wiki/File:${commonsName
 const ARTICLE_CSS = `<style>
 .art figure{margin:1.8em 0}
 .art figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:16px;background:rgba(110,150,210,.15)}
+.art strong.kw{font-size:1.15em;font-weight:800}
+.art .xm{margin:2em 0;overflow:hidden}
 .art figcaption{font-size:.78rem;line-height:1.6;opacity:.75;margin-top:8px}
 .art figcaption a{color:inherit}
 .art h3{font:800 1.25rem/1.5 'Tajawal',sans-serif;margin:1.4em 0 .4em}
@@ -24,9 +26,12 @@ const ARTICLE_CSS = `<style>
 .art .more a{color:inherit}
 </style>`;
 
+const imgSrc = (im, width) => (im.local ? im.local : imgUrl(im.file, width));
+
 function renderFig(key, images) {
   const im = images[key];
   if (!im) throw new Error(`صورة غير معرّفة: ${key}`);
+  if (im.local) return `<figure><img src="${im.local}" alt="${esc(im.alt)}" width="600" height="450" loading="lazy" decoding="async"><figcaption>${esc(im.alt)}</figcaption></figure>`;
   return `<figure><img src="${imgUrl(im.file, 1000)}" alt="${esc(im.alt)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><figcaption>${esc(im.alt)} — الصورة من <a href="${pageUrl(im.file)}" rel="noopener" target="_blank">ويكيميديا كومنز</a></figcaption></figure>`;
 }
 
@@ -42,6 +47,7 @@ function articlePage(template, a, body, all) {
     headline: a.main,
     description: a.summary,
     inLanguage: "ar",
+    keywords: a.keywords.join("، "),
     mainEntityOfPage: url,
     publisher: { "@type": "Organization", name: "خدمات الإشراقة المنزلية", url: SITE },
   };
@@ -59,7 +65,7 @@ function cardHtml(a, i, images) {
   const cover = images[a.cover];
   const id = `ad${i + 1}`;
   const side = i % 2 === 0 ? "l" : "r";
-  return `<article class="ac rv" data-a="${side}"><h2 class="ac-t">${esc(a.main)}</h2><div class="ac-box"><div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="${imgUrl(cover.file, 700)}" alt="${esc(a.main)}" loading="lazy" decoding="async" onerror="this.remove()"></div><div class="ac-desc" id="${id}" aria-hidden="true"><p>${esc(a.card)}</p>${keywordListHtml(a.keywords, a.slug)}</div></div><div class="ac-tabs"><a class="ac-tab ac-open" href="${a.slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>فتح المقالة</span></a><button class="ac-tab ac-info" type="button" aria-expanded="false" aria-controls="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>وصف المقالة</span></button></div></article>`;
+  return `<article class="ac rv" data-a="${side}"><h2 class="ac-t">${esc(a.main)}</h2><div class="ac-box"><div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="${imgSrc(cover, 700)}" alt="${esc(a.main)}" loading="lazy" decoding="async" onerror="this.remove()"></div><div class="ac-desc" id="${id}" aria-hidden="true"><p>${esc(a.card)}</p>${keywordListHtml(a.keywords, a.slug)}</div></div><div class="ac-tabs"><a class="ac-tab ac-open" href="${a.slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>فتح المقالة</span></a><button class="ac-tab ac-info" type="button" aria-expanded="false" aria-controls="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>وصف المقالة</span></button></div></article>`;
 }
 
 export async function buildArticles({ root, dist, templateHtml, listingHtml, write }) {
@@ -73,6 +79,13 @@ export async function buildArticles({ root, dist, templateHtml, listingHtml, wri
     const words = body.replace(/<figure[\s\S]*?<\/figure>/g, "").replace(/<[^>]+>/g, " ").match(/[\u0600-\u06FFA-Za-z0-9]+/g)?.length ?? 0;
     console.log(`  ${a.slug}: ${words} words`);
     if (words < 1300) throw new Error(`${a.slug} أقل من 1300 كلمة`);
+    // إبراز أول ظهور للكلمة الرئيسية داخل فقرة، ثم شريط كلمات بعد الفقرة الثانية
+    body = body.replace(/<p>[^<]*/g, ((done) => (p) => {
+      if (done || !p.includes(a.main)) return p;
+      done = true;
+      return p.replace(a.main, `<strong class="kw">${a.main}</strong>`);
+    })(false));
+    body = body.replace(/<\/p>\s*<p>[\s\S]*?<\/p>/, (x) => `${x}\n${buildArticleMarquee(a.keywords, a.slug)}`);
     files.push([`${a.slug}.html`, articlePage(templateHtml, a, body, index)]);
   }
 

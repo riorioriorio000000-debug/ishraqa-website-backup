@@ -34,11 +34,11 @@ const replacements = [
 
 function customize(page) {
   let html = page
-    .replaceAll("@@CSS@@", data.css)
-    .replaceAll("@@XCSS@@", data.xcss)
-    .replaceAll("@@JS@@", data.js)
-    .replaceAll("@@XJS@@", data.xjs)
-    .replaceAll("@@LOGO@@", data.logo);
+    .replaceAll("@@CSS@@", () => data.css)
+    .replaceAll("@@XCSS@@", () => data.xcss)
+    .replaceAll("@@JS@@", () => data.js)
+    .replaceAll("@@XJS@@", () => data.xjs)
+    .replaceAll("@@LOGO@@", () => data.logo);
   for (const [from, to] of replacements) html = html.split(from).join(to);
   // سكربت المعاينة القديم كان يلغي التنقل بين صفحات .html خارج إطار المعاينة فتتعطل الروابط الداخلية
   html = html.replace(/<script>[^<]*parent\.postMessage\(\{go:h\},'\*'\)[^<]*<\/script>/g, "");
@@ -52,7 +52,32 @@ function customize(page) {
   return html;
 }
 
+// صور بطاقات الخدمات: تُحدَّد الخدمة من رابط "فتح الخدمة" داخل البطاقة
+const SERVICE_ARTICLE = {
+  "ac-cleaning": "ac-cleaning-jeddah", "ac-repair": "ac-repair-jeddah",
+  "gas-oven-cleaning": "gas-oven-cleaning-jeddah", "gas-oven-repair": "gas-oven-repair-taif",
+  "carpet-washing": "carpet-washing-taif", "furniture-moving": "furniture-moving-taif",
+  "moquette-installation": "moquette-installation-taif", "drain-unclogging": "drain-unclogging-jeddah",
+  "sofa-cleaning": "sofa-cleaning-jeddah", "tank-cleaning": "tank-cleaning-taif",
+};
+
+function serviceImages(filename, html) {
+  html = html.replace(/<article class="ac[ "][\s\S]*?<\/article>/g, (card) => {
+    const key = card.match(/href="service-([a-z-]+)\.html"/)?.[1];
+    if (!SERVICE_ARTICLE[key]) return card;
+    const title = card.match(/<h[23] class="ac-t">([^<]*)</)?.[1] ?? "";
+    return card.replace(/<div class="ph"[^>]*><svg[\s\S]*?<\/svg><\/div>/,
+      () => `<div class="ph wm" onclick="event.stopImmediatePropagation()" style="cursor:default"><img src="/img/services/${key}.svg" alt="${title} في جدة والطائف" loading="lazy"></div>`);
+  });
+  const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
+  if (SERVICE_ARTICLE[key]) {
+    html = html.replace("</main>", () => `<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p></main>`);
+  }
+  return html;
+}
+
 function seo(filename, html) {
+  html = serviceImages(filename, html);
   const isArticle = filename === "articles.html" || filename === "article-template.html";
   html = expandMarquees(html, filename, { forceInject: isArticle });
   html = expandKeywordLists(html, filename);
@@ -85,5 +110,7 @@ for (const [filename, html] of Object.entries(built)) {
 for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest"]) {
   await cp(join(publicDir, file), join(dist, file));
 }
+await cp(join(publicDir, "img"), join(dist, "img"), { recursive: true });
+await cp(join(publicDir, "img"), join(root, "img"), { recursive: true });
 await cp(join(dist, "index.html"), join(dist, "404.html"));
 console.log(`Extracted ${Object.keys(pages).length} template pages with Ishraqa data`);

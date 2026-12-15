@@ -50,5 +50,45 @@
   "taif_rose": {
     "file": "Damask rosa.jpg",
     "alt": "وردة جورية، وهي من أنواع الورد المعروفة بالورد الطائفي"
+  },
+  "svc_ac_cleaning": {
+    "local": "/img/services/ac-cleaning.svg",
+    "alt": "رسم توضيحي: تنظيف مكيف سبلت"
+  },
+  "svc_ac_repair": {
+    "local": "/img/services/ac-repair.svg",
+    "alt": "رسم توضيحي: صيانة مكيف سبلت"
+  },
+  "svc_gas_oven_cleaning": {
+    "local": "/img/services/gas-oven-cleaning.svg",
+    "alt": "رسم توضيحي: تنظيف فرن غاز"
+  },
+  "svc_gas_oven_repair": {
+    "local": "/img/services/gas-oven-repair.svg",
+    "alt": "رسم توضيحي: صيانة فرن غاز"
+  },
+  "svc_carpet_washing": {
+    "local": "/img/services/carpet-washing.svg",
+    "alt": "رسم توضيحي: غسل السجاد"
+  },
+  "svc_furniture_moving": {
+    "local": "/img/services/furniture-moving.svg",
+    "alt": "رسم توضيحي: نقل العفش"
+  },
+  "svc_moquette_installation": {
+    "local": "/img/services/moquette-installation.svg",
+    "alt": "رسم توضيحي: تركيب الموكيت"
+  },
+  "svc_drain_unclogging": {
+    "local": "/img/services/drain-unclogging.svg",
+    "alt": "رسم توضيحي: تسليك المجاري"
+  },
+  "svc_sofa_cleaning": {
+    "local": "/img/services/sofa-cleaning.svg",
+    "alt": "رسم توضيحي: تنظيف الكنب"
+  },
+  "svc_tank_cleaning": {
+    "local": "/img/services/tank-cleaning.svg",
+    "alt": "رسم توضيحي: تنظيف خزان المياه"
   }
 }

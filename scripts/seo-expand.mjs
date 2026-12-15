@@ -112,3 +112,10 @@ export function keywordListHtml(items, seed) {
     .join("");
   return `<ul class="ac-kw">${lis}</ul>`;
 }
+
+// شريط متحرك بكلمات المقال نفسه داخل النص
+export function buildArticleMarquee(keywords, seed) {
+  const rnd = seeded(`${seed}|am`);
+  const unit = styledSpans(shuffle(keywords, rnd), rnd, PALETTES.light);
+  return `<div class="xm" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
+}
