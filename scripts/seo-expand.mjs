@@ -1,0 +1,100 @@
+// توسيع الشريط المتحرك والكلمات المفتاحية لمدينتي جدة والطائف
+// الأحجام والألوان تتغير من صفحة إلى أخرى (بذرة عشوائية ثابتة لكل صفحة)
+
+export const CITIES = [
+  { name: "جدة", prep: "بجدة" },
+  { name: "الطائف", prep: "بالطائف" },
+];
+
+export const KEYWORDS = [
+  "تنظيف مكيفات",
+  "صيانة مكيفات",
+  "تنظيف",
+  "صيانة",
+  "تنظيف أفران غاز",
+  "صيانة أفران غاز",
+  "غسل سجاد",
+  "نقل عفش",
+  "تركيب موكيت",
+  "تسليك مجاري",
+  "تنظيف كنب ومجالس",
+  "تنظيف خزانات",
+  "خدمات منزلية",
+];
+
+// ألوان بتباين جيد على كل خلفية
+const PALETTES = {
+  light: ["#0b1d3a", "#12305f", "#1d4a8f", "#0f2a52", "#163a75", "#244f96"],
+  blue: ["#ffffff", "#0b1d3a", "#f2f7ff", "#102a52", "#e6f0ff", "#08142b"],
+};
+
+function seeded(seed) {
+  let s = 2166136261;
+  for (const ch of seed) s = Math.imul(s ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function shuffle(arr, rnd) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// كل كلمة × كل مدينة × مرتين
+function phrases() {
+  const list = [];
+  for (const kw of KEYWORDS)
+    for (const c of CITIES) for (let r = 0; r < 2; r++) list.push(`شركة ${kw} ${c.prep}`);
+  return list;
+}
+
+function styledSpans(list, rnd, palette) {
+  return list
+    .map((t) => {
+      const size = (0.8 + rnd() * 0.6).toFixed(2); // 0.80em – 1.40em
+      const color = palette[Math.floor(rnd() * palette.length)];
+      return `<span style="font-size:${size}em;color:${color}">${t}</span>`;
+    })
+    .join("");
+}
+
+// يبني شريطاً: الوحدة الأساسية مكررة 3 مرات ليعمل data-k="3" بتكرار سلس
+export function buildMarquee(seed, variant = "") {
+  const rnd = seeded(`${seed}|${variant}`);
+  const palette = variant === "r" ? PALETTES.blue : PALETTES.light;
+  const unit = styledSpans(shuffle(phrases(), rnd), rnd, palette);
+  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
+}
+
+// يستبدل الأشرطة الموجودة، ويضيف شريطين للصفحات التي لا تحتوي أيّاً منها (المقالات)
+export function expandMarquees(html, seed, { forceInject = false } = {}) {
+  let count = 0;
+  html = html.replace(/<div class="xm( r)?" aria-hidden="true"><div data-k="3">[\s\S]*?<\/div><\/div>/g, (_, r) =>
+    buildMarquee(seed + count++, r ? "r" : ""),
+  );
+  if (count === 0 && forceInject && html.includes("</main>")) {
+    html = html.replace("</main>", `${buildMarquee(seed, "")}${buildMarquee(seed, "r")}</main>`);
+  }
+  return html;
+}
+
+// قوائم الكلمات داخل بطاقات المقالات
+export function expandKeywordLists(html, seed) {
+  const rnd = seeded(`${seed}|kw`);
+  return html.replace(/<ul class="ac-kw">[\s\S]*?<\/ul>/g, () => {
+    const items = shuffle(phrases(), rnd)
+      .map((t) => {
+        const size = (0.8 + rnd() * 0.5).toFixed(2);
+        const color = PALETTES.light[Math.floor(rnd() * PALETTES.light.length)];
+        return `<li style="font-size:${size}em;color:${color}">${t}</li>`;
+      })
+      .join("");
+    return `<ul class="ac-kw">${items}</ul>`;
+  });
+}

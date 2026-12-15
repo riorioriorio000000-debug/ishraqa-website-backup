@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
+import { expandMarquees, expandKeywordLists } from "./seo-expand.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = await readFile(join(root, "template-source.html"), "utf8");
@@ -11,14 +12,16 @@ const dist = join(root, "dist");
 const pages = data.pages;
 
 const replacements = [
-  ["الرياض وجدة", "جدة"],
-  ["الرياض", "جدة"],
-  ["بالرياض", "بجدة"],
-  ["في الرياض", "في جدة"],
+  ["الرياض وجدة", "جدة والطائف"],
+  ["بالرياض", "بالطائف"],
+  ["في الرياض", "في الطائف"],
+  ["الرياض", "الطائف"],
   ["966500000000", "966552610151"],
   ["+966500000000", "+966552610151"],
   ["info@example.com", "riorioriorio000000@gmail.com"],
-  ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك في جدة والطائف. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك في الطائف. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
   ["تنظيف وصيانة وتسليك", "خدمات الإشراقة المنزلية"],
   ["(نص تجريبي)", ""],
   ["(أرقام تجريبية قابلة للتعديل)", "بيانات تعريفية عن نطاق الخدمة"],
@@ -40,12 +43,22 @@ function customize(page) {
   html = html.replaceAll("شركة صيانة بجدة بجدة", "شركة صيانة بجدة");
   html = html.replaceAll("شركة صيانة مكيفات بجدة بجدة", "شركة صيانة مكيفات بجدة");
   html = html.replaceAll("شركة تنظيف خزانات بجدة بجدة", "شركة تنظيف خزانات بجدة");
+  // العنوان والوصف: جدة والطائف
+  const [head, ...rest] = html.split("</head>");
+  html = head.replace(/في جدة(?! والطائف)/g, "في جدة والطائف") + "</head>" + rest.join("</head>");
+  return html;
+}
+
+function seo(filename, html) {
+  const isArticle = filename === "articles.html" || filename === "article-template.html";
+  html = expandMarquees(html, filename, { forceInject: isArticle });
+  html = expandKeywordLists(html, filename);
   return html;
 }
 
 await mkdir(dist, { recursive: true });
 for (const [filename, page] of Object.entries(pages)) {
-  const html = customize(page);
+  const html = seo(filename, customize(page));
   await mkdir(dirname(join(dist, filename)), { recursive: true });
   await writeFile(join(dist, filename), html);
   await mkdir(dirname(join(root, filename)), { recursive: true });
