@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://al-eshraqa.co/sitemap.xml
+Sitemap: https://al-eshraqa.co/sitemap-pages.xml

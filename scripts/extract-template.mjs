@@ -238,7 +238,7 @@ for (const [filename, html] of Object.entries(built)) {
   await mkdir(dirname(join(root, filename)), { recursive: true });
   await writeFile(join(root, filename), html);
 }
-for (const file of ["CNAME", "robots.txt", "sitemap.xml", "manifest.webmanifest", "googled154ef592ec897c6.html", "favicon.ico", "favicon-48.png", "favicon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+for (const file of ["CNAME", "robots.txt", "sitemap.xml", "sitemap-pages.xml", "manifest.webmanifest", "googled154ef592ec897c6.html", "favicon.ico", "favicon-48.png", "favicon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
   await cp(join(publicDir, file), join(dist, file));
 }
 await cp(join(publicDir, "images"), join(dist, "images"), { recursive: true });
