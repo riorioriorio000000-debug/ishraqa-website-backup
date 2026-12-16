@@ -22,16 +22,17 @@ const replacements = [
   ["966500000000", "966552610151"],
   ["+966500000000", "+966552610151"],
   ["info@example.com", "riorioriorio000000@gmail.com"],
-  ["تنظيف وصيانة وتسليك في جدة والطائف. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
-  ["تنظيف وصيانة وتسليك في الطائف. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
-  ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "خدمات الإشراقة المنزلية في جدة والطائف. جميع الحقوق محفوظة."],
-  ["تنظيف وصيانة وتسليك", "خدمات الإشراقة المنزلية"],
+  ["تنظيف وصيانة وتسليك في جدة والطائف. جميع الحقوق محفوظة.", "شركة الاشراقة في جدة والطائف. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك في الطائف. جميع الحقوق محفوظة.", "شركة الاشراقة في جدة والطائف. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "شركة الاشراقة في جدة والطائف. جميع الحقوق محفوظة."],
+  ["تنظيف وصيانة وتسليك", "شركة الاشراقة"],
   ["(نص تجريبي)", ""],
   ["(أرقام تجريبية قابلة للتعديل)", "بيانات تعريفية عن نطاق الخدمة"],
-  ["نص تجريبي للفقرة الأولى من المقال.", "تعرف على خدمات شركة الإشراقة المنزلية في جدة وخيارات التواصل وطلب الخدمة."],
+  ["نص تجريبي للفقرة الأولى من المقال.", "تعرف على شركة الاشراقة في جدة والطائف وخيارات التواصل وطلب الخدمة."],
   ["نص تجريبي للفقرة الثانية.", "نقدم خدمات منزلية منظمة في جدة مع معلومات واضحة عن نطاق العمل وطرق التواصل."],
-  ["عنوان فرعي آخر", "خدمات الإشراقة المنزلية في جدة"],
-  ["عنوان فرعي", "نبذة عن خدمات الإشراقة"],
+  ["عنوان فرعي آخر", "شركة الاشراقة في جدة والطائف"],
+  ["عنوان فرعي", "نبذة عن شركة الاشراقة"],
+  ["خدمات منزلية متكاملة في جدة والطائف", "شركة الاشراقة في جدة والطائف"],
 ];
 
 function customize(page) {
@@ -137,6 +138,55 @@ async function serviceImages(filename, html) {
   return html;
 }
 
+const BRAND = "شركة الاشراقة";
+const SITE = "https://al-eshraqa.co";
+const PAGE_TITLES = {
+  "index.html": BRAND,
+  "services.html": "شركة تنظيف وصيانة بجدة والطائف",
+  "about.html": "عن شركة الاشراقة",
+  "contact.html": "اتصل بشركة الاشراقة",
+  "articles.html": "مقالات تنظيف وصيانة",
+  "404.html": "الصفحة غير موجودة",
+  "service-ac-cleaning.html": "تنظيف مكيفات جدة والطائف",
+  "service-ac-repair.html": "صيانة مكيفات جدة والطائف",
+  "service-carpet-washing.html": "غسيل سجاد جدة والطائف",
+  "service-drain-unclogging.html": "تسليك مجاري جدة والطائف",
+  "service-furniture-moving.html": "نقل عفش جدة والطائف",
+  "service-gas-oven-cleaning.html": "تنظيف أفران غاز جدة والطائف",
+  "service-gas-oven-repair.html": "صيانة أفران غاز جدة والطائف",
+  "service-moquette-installation.html": "تركيب موكيت جدة والطائف",
+  "service-sofa-cleaning.html": "تنظيف كنب جدة والطائف",
+  "service-tank-cleaning.html": "تنظيف خزانات جدة والطائف",
+};
+const HOME_DESC = "شركة الاشراقة لتنظيف وصيانة أفران الغاز والمكيفات وغسيل السجاد ونقل العفش وتركيب الموكيت في جدة والطائف. فرق مدربة وتسعير واضح.";
+const xa = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function applyBrand(filename, html) {
+  const title = PAGE_TITLES[filename];
+  if (title) {
+    html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`);
+    html = html.replace(/<meta property="og:title" content="[^"]*">/g, "");
+    html = html.replace(/<meta name="twitter:title" content="[^"]*">/g, "");
+    html = html.replace("</head>", () => `<meta property="og:title" content="${xa(title)}">\n<meta name="twitter:title" content="${xa(title)}">\n</head>`);
+  }
+  if (filename === "index.html") {
+    html = html.replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${HOME_DESC}">`);
+    html = html.replace(/<meta property="og:description" content="[^"]*">/g, "");
+    html = html.replace("</head>", () => `<meta property="og:description" content="${HOME_DESC}">\n</head>`);
+  }
+  if (!/property="og:site_name"/.test(html)) {
+    html = html.replace("</head>", () => `<meta property="og:site_name" content="${BRAND}">\n<meta property="og:locale" content="ar_SA">\n</head>`);
+  }
+  if (filename === "index.html" && !/application\/ld\+json/.test(html)) {
+    const names = ["الاشراقة", "الإشراقة", "شركة الإشراقة", "Al Eshraqa"];
+    const ld = [
+      { "@context": "https://schema.org", "@type": "WebSite", name: BRAND, alternateName: names, url: `${SITE}/`, inLanguage: "ar" },
+      { "@context": "https://schema.org", "@type": "LocalBusiness", name: BRAND, alternateName: names, url: `${SITE}/`, logo: `${SITE}/icon-512.png`, image: `${SITE}/icon-512.png`, telephone: "+966552610151", description: HOME_DESC, areaServed: [{ "@type": "City", name: "جدة" }, { "@type": "City", name: "الطائف" }] },
+    ];
+    html = html.replace("</head>", () => `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`);
+  }
+  return html;
+}
+
 async function seo(filename, html) {
   html = await serviceImages(filename, html);
   const isArticle = filename === "articles.html" || filename === "article-template.html";
@@ -159,6 +209,7 @@ async function seo(filename, html) {
     const src = im ? `${base}${encodeURI(im.local)}` : `${base}/icon-512.png`;
     html = html.replace("</head>", `<meta property="og:image" content="${src}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${src}">\n</head>`);
   }
+  html = applyBrand(filename, html);
   return html;
 }
 
