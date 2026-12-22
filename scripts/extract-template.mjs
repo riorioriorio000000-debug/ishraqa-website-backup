@@ -80,6 +80,45 @@ const ART_MARQUEE = JSON.parse(await readFile(join(root, "articles/marquee.json"
 const SVC_ART_CSS = "<style>.art{max-width:860px;margin:0 auto}.art strong.kw{font-size:1.15em;font-weight:800}.art h2{margin:1.6em 0 .5em}.art h3{font:800 1.25rem/1.5 'Tajawal',sans-serif;margin:1.4em 0 .4em}.art p{line-height:1.95}.art .xm{margin:2em 0;overflow:hidden}</style>";
 const countWords = (h) => (h.replace(/<[^>]+>/g, " ").match(/[\u0600-\u06FFA-Za-z0-9]+/g) || []).length;
 // مقال خاص بصفحة كل خدمة (نص مستقل عن المقال الطويل) بنفس الكلمات البحثية ونظام الشريط
+
+// فيديوهات الأعمال: تُعرض في صفحة الخدمة ومقالها الطويل، مع بيانات VideoObject لتظهر في نتائج الفيديو
+const VIDEOS = {
+  "ac-steam-cleaning": { name: "تنظيف مكيف سبلت بالبخار", desc: "فني يغسل الوحدة الداخلية لمكيف سبلت بجهاز بخار بعد تغطية الجدار بغطاء واقي.", dur: "PT24S", sec: 24, w: 352, h: 640 },
+  "ac-wash-water": { name: "غسيل المكيف وتصريف الماء الوسخ", desc: "غسل مبخر المكيف وزعانفه وتصريف الماء الوسخ عبر غطاء واقي أزرق.", dur: "PT26S", sec: 26, w: 352, h: 640 },
+  "carpet-washing-machine": { name: "غسيل السجاد بجهاز دوّار", desc: "غسل سجادة بجهاز دوّار احترافي لإزالة الأوساخ من الألياف.", dur: "PT16S", sec: 16, w: 576, h: 1032 },
+  "majlis-cleaning-offer": { name: "تنظيف المجالس والسجاد والكنب", desc: "عرض يوضح الفرق بين مجلس متسخ وآخر نظيف بعد التنظيف، مع رقم التواصل 0552610151.", dur: "PT30S", sec: 30, w: 720, h: 1280 },
+};
+const VIDEO_SETS = {
+  "ac-cleaning": ["ac-steam-cleaning", "ac-wash-water"],
+  "carpet-washing": ["carpet-washing-machine"],
+  "sofa-cleaning": ["majlis-cleaning-offer"],
+};
+const VID_CSS = "<style>.vids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:2em 0}.vid{flex:0 1 300px;max-width:100%;margin:0;background:#0b1d3a;border-radius:20px;overflow:hidden;box-shadow:0 12px 30px rgba(11,29,58,.25)}.vid video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;object-fit:cover}.vid figcaption{padding:10px 14px;color:#eaf2fb;font:700 .9rem/1.5 'Tajawal',sans-serif;text-align:center}</style>";
+function videoBlock(key) {
+  const ids = VIDEO_SETS[key];
+  if (!ids) return "";
+  const figs = ids.map((id) => {
+    const v = VIDEOS[id];
+    return `<figure class="vid"><video controls preload="metadata" playsinline width="${v.w}" height="${v.h}" poster="/videos/${id}.jpg" aria-label="${v.name}"><source src="/videos/${id}.mp4" type="video/mp4"></video><figcaption>${v.name}</figcaption></figure>`;
+  }).join("");
+  const ld = ids.map((id) => {
+    const v = VIDEOS[id];
+    return { "@context": "https://schema.org", "@type": "VideoObject", name: v.name, description: v.desc, thumbnailUrl: [`https://al-eshraqa.co/videos/${id}.jpg`], uploadDate: "2026-12-22", duration: v.dur, contentUrl: `https://al-eshraqa.co/videos/${id}.mp4`, inLanguage: "ar", publisher: { "@type": "Organization", name: "شركة الاشراقة", logo: { "@type": "ImageObject", url: "https://al-eshraqa.co/icon-512.png" } } };
+  });
+  return `<div class="vids">${figs}</div>\n<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+}
+function injectVideos(html, key) {
+  const block = videoBlock(key);
+  if (!block || html.includes('class="vids"')) return html;
+  const i = html.indexOf('<article class="art">');
+  if (i < 0) return html;
+  const re = /<div class="xm[^"]*" aria-hidden="true"><div data-k="3">[\s\S]*?<\/div><\/div>/g;
+  re.lastIndex = i;
+  const m = re.exec(html);
+  const at = m ? m.index + m[0].length : html.indexOf("</p>", i) + 4;
+  return html.slice(0, at) + "\n" + block + html.slice(at);
+}
+
 async function serviceArticle(key) {
   const a = ART_INDEX.find((x) => x.slug === SERVICE_ARTICLE[key]);
   if (!a) return "";
@@ -95,7 +134,7 @@ async function serviceArticle(key) {
   })(false));
   const m = ART_MARQUEE[a.slug];
   const words2 = [...new Set([...a.keywords, ...m.terms.map((t) => `${t} ب${m.city === "الطائف" ? "الطائف" : "جدة"}`), ...m.hoods.map((h, i) => `${m.terms[i % m.terms.length]} حي ${h}`)])];
-  body = body.replace(/<\/p>/, (x) => `${x}\n${buildArticleMarquee(words2, "svc-" + key)}`);
+  body = body.replace(/<\/p>/, (x) => `${x}\n${buildArticleMarquee(words2, "svc-" + key)}\n${videoBlock(key)}`);
   return `<section class="light"><article class="art">\n${body}\n</article></section>`;
 }
 const NOUP = ' onclick="event.stopImmediatePropagation()" style="cursor:default"';
@@ -232,6 +271,11 @@ const articleFiles = await buildArticles({
 // قالب المقال أداة داخلية: لا يُفهرس
 built["article-template.html"] = built["article-template.html"].replace("</head>", '<meta name="robots" content="noindex">\n</head>');
 
+for (const key of Object.keys(VIDEO_SETS)) {
+  const f = `${SERVICE_ARTICLE[key]}.html`;
+  if (built[f]) built[f] = injectVideos(built[f], key);
+}
+for (const [filename, html] of Object.entries(built)) if (html.includes('class="vids"') && !html.includes(".vids{")) built[filename] = html.replace("</head>", () => `${VID_CSS}\n</head>`);
 for (const [filename, html] of Object.entries(built)) built[filename] = normalizeRealCount(html, filename);
 for (const [filename, html] of Object.entries(built)) built[filename] = addServicesScroll(filename, addTabbar(filename, html));
 
@@ -245,6 +289,7 @@ for (const file of ["CNAME", "robots.txt", "sitemap.xml", "sitemap-pages.xml", "
   await cp(join(publicDir, file), join(dist, file));
 }
 await cp(join(publicDir, "images"), join(dist, "images"), { recursive: true });
+await cp(join(publicDir, "videos"), join(dist, "videos"), { recursive: true });
 await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
 
 // خريطة الموقع: نضيف صور كل صفحة (العنوان والوصف) لتسهيل فهرستها في بحث الصور
