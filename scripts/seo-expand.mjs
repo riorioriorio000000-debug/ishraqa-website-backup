@@ -19,7 +19,7 @@ export const KEYWORDS = [
   "تسليك مجاري",
   "تنظيف كنب ومجالس",
   "تنظيف خزانات",
-  "خدمات منزلية",
+  "تنظيف منازل",
 ];
 
 // ألوان بتباين جيد على كل خلفية
@@ -46,30 +46,37 @@ function shuffle(arr, rnd) {
   return a;
 }
 
-// كل كلمة × كل مدينة × مرتين
+// كل كلمة × كل مدينة مرة واحدة
 function phrases() {
   const list = [];
   for (const kw of KEYWORDS)
-    for (const c of CITIES) for (let r = 0; r < 2; r++) list.push(`شركة ${kw} ${c.prep}`);
+    for (const c of CITIES) list.push(`شركة ${kw} ${c.prep}`);
   return list;
 }
 
-function styledSpans(list, rnd, palette) {
-  return list
-    .map((t) => {
-      const size = (0.8 + rnd() * 0.6).toFixed(2); // 0.80em – 1.40em
-      const color = palette[Math.floor(rnd() * palette.length)];
-      return `<span style="font-size:${size}em;color:${color}">${t}</span>`;
-    })
-    .join("");
+function styleItems(list, rnd, palette) {
+  return list.map((t) => ({
+    t,
+    size: (0.8 + rnd() * 0.6).toFixed(2), // 0.80em – 1.40em
+    color: palette[Math.floor(rnd() * palette.length)],
+  }));
 }
+
+// النسخة الأولى نص حقيقي، أما النسختان المكررتان (لحلقة الحركة فقط) فتُرسمان بـ CSS من خاصية data-t
+// فلا يتكرر النص نفسه في محتوى الصفحة ولا يُحسب حشواً بالكلمات
+function marqueeSpans(items, ghostOnly = false) {
+  const real = ghostOnly ? "" : items.map((i) => `<span style="font-size:${i.size}em;color:${i.color}">${i.t}</span>`).join("");
+  const ghost = items.map((i) => `<span data-t="${i.t}" style="font-size:${i.size}em;color:${i.color}"></span>`).join("");
+  return ghostOnly ? ghost + ghost + ghost : real + ghost + ghost;
+}
+export const GHOST_CSS = ".xm span[data-t]::before{content:attr(data-t)}";
 
 // يبني شريطاً: الوحدة الأساسية مكررة 3 مرات ليعمل data-k="3" بتكرار سلس
 export function buildMarquee(seed, variant = "") {
   const rnd = seeded(`${seed}|${variant}`);
   const palette = variant === "r" ? PALETTES.blue : PALETTES.light;
-  const unit = styledSpans(shuffle(phrases(), rnd), rnd, palette);
-  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
+  const unit = marqueeSpans(styleItems(shuffle(phrases(), rnd), rnd, palette), variant === "r");
+  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit}</div></div>`;
 }
 
 // يستبدل الأشرطة الموجودة، ويضيف شريطين للصفحات التي لا تحتوي أيّاً منها (المقالات)
@@ -116,6 +123,6 @@ export function keywordListHtml(items, seed) {
 // شريط متحرك بكلمات المقال نفسه داخل النص
 export function buildArticleMarquee(keywords, seed, variant = "") {
   const rnd = seeded(`${seed}|am`);
-  const unit = styledSpans(shuffle(keywords, rnd), rnd, variant === "r" ? PALETTES.blue : PALETTES.light);
-  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit.repeat(3)}</div></div>`;
+  const unit = marqueeSpans(styleItems(shuffle(keywords, rnd), rnd, variant === "r" ? PALETTES.blue : PALETTES.light), variant === "r");
+  return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit}</div></div>`;
 }

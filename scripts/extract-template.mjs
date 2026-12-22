@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
-import { expandMarquees, expandKeywordLists, buildArticleMarquee } from "./seo-expand.mjs";
+import { expandMarquees, expandKeywordLists, buildArticleMarquee, GHOST_CSS } from "./seo-expand.mjs";
 import { buildArticles, imgTag } from "./articles.mjs";
 import { addTabbar } from "./tabbar.mjs";
 import { addServicesScroll } from "./services-scroll.mjs";
@@ -26,6 +26,7 @@ const replacements = [
   ["تنظيف وصيانة وتسليك في الطائف. جميع الحقوق محفوظة.", "شركة الاشراقة في جدة والطائف. جميع الحقوق محفوظة."],
   ["تنظيف وصيانة وتسليك في جدة. جميع الحقوق محفوظة.", "شركة الاشراقة في جدة والطائف. جميع الحقوق محفوظة."],
   ["تنظيف وصيانة وتسليك", "شركة الاشراقة"],
+  ["خدمات صيانة وإصلاح المنازل", "شركة الاشراقة"],
   ["(نص تجريبي)", ""],
   ["(أرقام تجريبية قابلة للتعديل)", "بيانات تعريفية عن نطاق الخدمة"],
   ["نص تجريبي للفقرة الأولى من المقال.", "تعرف على شركة الاشراقة في جدة والطائف وخيارات التواصل وطلب الخدمة."],
@@ -210,6 +211,7 @@ async function seo(filename, html) {
     html = html.replace("</head>", `<meta property="og:image" content="${src}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${src}">\n</head>`);
   }
   html = applyBrand(filename, html);
+  if (html.includes(".xm span") && !html.includes("span[data-t]")) html = html.replace("</head>", () => `<style>${GHOST_CSS}</style>\n</head>`);
   return html;
 }
 
@@ -265,5 +267,14 @@ await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
   await writeFile(join(publicDir, "sitemap.xml"), sm);
   await writeFile(join(dist, "sitemap.xml"), sm);
 }
-await cp(join(dist, "index.html"), join(dist, "404.html"));
+// صفحة 404: نسخة من الرئيسية لكن بعنوان خاص وبدون فهرسة (حتى لا تُحسب نسخة مكررة من الرئيسية)
+{
+  let nf = await readFile(join(dist, "index.html"), "utf8");
+  nf = nf.replace(/<title>[^<]*<\/title>/, "<title>الصفحة غير موجودة | شركة الاشراقة</title>")
+    .replace(/<link rel="canonical"[^>]*>/g, "")
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="الصفحة المطلوبة غير موجودة. عد إلى الصفحة الرئيسية لشركة الاشراقة.">')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+    .replace("</head>", '<meta name="robots" content="noindex,follow">\n</head>');
+  await writeFile(join(dist, "404.html"), nf);
+}
 console.log(`Extracted ${Object.keys(pages).length} template pages with Ishraqa data`);
