@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
-import { expandMarquees, expandKeywordLists, buildArticleMarquee, GHOST_CSS } from "./seo-expand.mjs";
+import { expandMarquees, expandKeywordLists, buildArticleMarquee, GHOST_CSS, normalizeRealCount } from "./seo-expand.mjs";
 import { buildArticles, imgTag } from "./articles.mjs";
 import { addTabbar } from "./tabbar.mjs";
 import { addServicesScroll } from "./services-scroll.mjs";
@@ -232,6 +232,7 @@ const articleFiles = await buildArticles({
 // قالب المقال أداة داخلية: لا يُفهرس
 built["article-template.html"] = built["article-template.html"].replace("</head>", '<meta name="robots" content="noindex">\n</head>');
 
+for (const [filename, html] of Object.entries(built)) built[filename] = normalizeRealCount(html, filename);
 for (const [filename, html] of Object.entries(built)) built[filename] = addServicesScroll(filename, addTabbar(filename, html));
 
 for (const [filename, html] of Object.entries(built)) {

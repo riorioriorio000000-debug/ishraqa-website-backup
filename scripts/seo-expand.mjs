@@ -126,3 +126,44 @@ export function buildArticleMarquee(keywords, seed, variant = "") {
   const unit = marqueeSpans(styleItems(shuffle(keywords, rnd), rnd, variant === "r" ? PALETTES.blue : PALETTES.light), variant === "r");
   return `<div class="xm ${variant}" aria-hidden="true"><div data-k="3">${unit}</div></div>`;
 }
+
+// يضبط عدد العبارات الظاهرة (النص الحقيقي) في أشرطة الصفحة ليقع بين الحد الأدنى والأعلى، بلا تكرار:
+// يحذف المكرر من النص الحقيقي (تبقى نسخه المرسومة بـ CSS)، ثم يضيف صيغ بحث حقيقية (أفضل/فني/سعر + الخدمة + المدينة)
+export function normalizeRealCount(html, seed, { min = 50, max = 65 } = {}) {
+  const re = /<div class="xm( r| )?" aria-hidden="true"><div data-k="3">([\s\S]*?)<\/div><\/div>/g;
+  const realOf = (inner) => [...inner.matchAll(/<span style="font-size[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+  const ms = [...html.matchAll(re)].map((m) => ({ m, real: realOf(m[2]), r: (m[1] || "").includes("r") }));
+  const vis = ms.filter((x) => x.real.length > 0 && !x.r);
+  if (!vis.length) return html;
+  const rnd = seeded(`${seed}|norm`);
+  const seen = new Set();
+  const lists = vis.map((x) => x.real.filter((t) => (seen.has(t) ? false : seen.add(t))));
+  let total = lists.reduce((n, l) => n + l.length, 0);
+  const target = min + 3 + Math.floor(rnd() * Math.max(1, max - min - 5));
+  if (total < min || total > max) {
+    if (total < min) {
+      const pool = [];
+      for (const kw of KEYWORDS)
+        for (const c of CITIES)
+          for (const pre of ["أفضل شركة ", "فني ", "سعر "]) pool.push(`${pre}${kw} ${c.prep}`);
+      const extras = shuffle(pool, rnd).filter((t) => !seen.has(t)).slice(0, target - total);
+      lists[0] = lists[0].concat(extras);
+    } else {
+      let cut = total - target;
+      for (let k = lists.length - 1; k >= 0 && cut > 0; k--) {
+        const take = Math.min(cut, Math.max(0, lists[k].length - (k === 0 ? 1 : 0)));
+        lists[k] = lists[k].slice(0, lists[k].length - take);
+        cut -= take;
+      }
+    }
+  }
+  let out = html;
+  vis.forEach((x, k) => {
+    const pal = PALETTES.light;
+    const unit = lists[k].length
+      ? marqueeSpans(styleItems(shuffle(lists[k], rnd), rnd, pal))
+      : marqueeSpans(styleItems(shuffle(x.real, rnd), rnd, pal), true);
+    out = out.replace(x.m[0], () => `<div class="xm " aria-hidden="true"><div data-k="3">${unit}</div></div>`);
+  });
+  return out;
+}
