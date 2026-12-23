@@ -323,4 +323,39 @@ await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
     .replace("</head>", '<meta name="robots" content="noindex,follow">\n</head>');
   await writeFile(join(dist, "404.html"), nf);
 }
+
+// تحويل العناوين القديمة (من نسخة سابقة للموقع كان جوجل قد زحف إليها وتظهر الآن 404) إلى الصفحات الجديدة المقابلة
+const OLD_URLS = {
+  "services/ac-maintenance/jeddah": "service-ac-repair.html",
+  "services/tank-cleaning/jeddah": "service-tank-cleaning.html",
+  "services/furniture-moving/jeddah": "service-furniture-moving.html",
+  "services/sofa-cleaning/jeddah": "service-sofa-cleaning.html",
+  "services/home-cleaning/jeddah": "services.html",
+  "services/home-maintenance/jeddah": "services.html",
+  "services/pest-control/jeddah": "services.html",
+  "services/insulation/jeddah": "services.html",
+  "services/painting/jeddah": "services.html",
+  "articles/furniture-moving-service-saudi-arabia": "furniture-moving-taif.html",
+  "articles/ac-maintenance-service-saudi-arabia": "ac-repair-jeddah.html",
+  "articles/majlis-cleaning-guide": "sofa-cleaning-jeddah.html",
+  "articles/tank-cleaning-guide": "tank-cleaning-taif.html",
+  "articles/carpet-cleaning-guide": "carpet-washing-taif.html",
+  "articles/kitchen-care-guide": "gas-oven-cleaning-jeddah.html",
+  "articles/home-cleaning-service-saudi-arabia": "articles.html",
+  "articles/apartment-cleaning-guide": "articles.html",
+  "articles/pest-control-guide": "articles.html",
+  "articles/home-cleaning-guide": "articles.html",
+  "booking": "contact.html",
+  "customer-service": "contact.html",
+  "faq": "index.html",
+  "privacy": "index.html",
+  "our-work": "index.html",
+  "calculator": "services.html",
+};
+for (const [oldPath, target] of Object.entries(OLD_URLS)) {
+  const to = target === "index.html" ? `${SITE}/` : `${SITE}/${target}`;
+  const out = join(dist, `${oldPath}.html`);
+  await mkdir(dirname(out), { recursive: true });
+  await writeFile(out, `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تم نقل الصفحة | شركة الاشراقة</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)})</script></head><body><p>انتقلت هذه الصفحة إلى <a href="${to}">${to}</a></p></body></html>`);
+}
 console.log(`Extracted ${Object.keys(pages).length} template pages with Ishraqa data`);
