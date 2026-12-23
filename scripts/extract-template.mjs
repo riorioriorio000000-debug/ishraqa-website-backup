@@ -345,6 +345,7 @@ const OLD_URLS = {
   "articles/apartment-cleaning-guide": "articles.html",
   "articles/pest-control-guide": "articles.html",
   "articles/home-cleaning-guide": "articles.html",
+  "locations": "services.html",
   "booking": "contact.html",
   "customer-service": "contact.html",
   "faq": "index.html",
