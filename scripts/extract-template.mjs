@@ -4,6 +4,7 @@ import { expandMarquees, expandKeywordLists, buildArticleMarquee, GHOST_CSS, nor
 import { buildArticles, imgTag } from "./articles.mjs";
 import { addTabbar } from "./tabbar.mjs";
 import { addServicesScroll } from "./services-scroll.mjs";
+import { addNewServices, EXTRA_ART, NEW_SERVICES } from "./new-services.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = await readFile(join(root, "template-source.html"), "utf8");
@@ -13,6 +14,7 @@ const data = JSON.parse(jsonText);
 const publicDir = join(root, "public");
 const dist = join(root, "dist");
 const pages = data.pages;
+addNewServices(pages);
 
 const replacements = [
   ["الرياض وجدة", "جدة والطائف"],
@@ -69,6 +71,7 @@ const CARD_IMG = {
   "ac-cleaning": "ac_steam", "ac-repair": "ac_gauges", "gas-oven-cleaning": "stove_card", "gas-oven-repair": "oven_repair",
   "carpet-washing": "carpet_local", "furniture-moving": "movers", "moquette-installation": "svc_moquette_installation",
   "drain-unclogging": "svc_drain_unclogging", "sofa-cleaning": "sofa", "tank-cleaning": "tank_blue",
+  "pest-control": "svc_pest_control", "insulation": "svc_insulation", "home-cleaning": "svc_home_cleaning",
 };
 // صورة إضافية داخل صفحة كل خدمة (غير صورة البطاقة)
 const PAGE_IMG = {
@@ -120,7 +123,7 @@ function injectVideos(html, key) {
 }
 
 async function serviceArticle(key) {
-  const a = ART_INDEX.find((x) => x.slug === SERVICE_ARTICLE[key]);
+  const a = ART_INDEX.find((x) => x.slug === SERVICE_ARTICLE[key]) || EXTRA_ART[key];
   if (!a) return "";
   let body = await readFile(join(root, "services-content", `${key}.html`), "utf8");
   body += `\n<h2>كيف يبحث الناس عن ${a.main}؟</h2>\n<p>تتعدد صيغ البحث عن هذه الخدمة، ومن أكثرها: ${a.keywords.join("، ")}. ونقدم الخدمة في الطائف وجدة، والطائف مركز خدمتنا الرئيسي.</p>`;
@@ -132,7 +135,7 @@ async function serviceArticle(key) {
     done = true;
     return p.replace(a.main, `<strong class="kw">${a.main}</strong>`);
   })(false));
-  const m = ART_MARQUEE[a.slug];
+  const m = ART_MARQUEE[a.slug] || { ...a, city: "الطائف" };
   const words2 = [...new Set([...a.keywords, ...m.terms.map((t) => `${t} ب${m.city === "الطائف" ? "الطائف" : "جدة"}`), ...m.hoods.map((h, i) => `${m.terms[i % m.terms.length]} حي ${h}`)])];
   body = body.replace(/<\/p>/, (x) => `${x}\n${buildArticleMarquee(words2, "svc-" + key)}\n${videoBlock(key)}`);
   return `<section class="light"><article class="art">\n${body}\n</article></section>`;
@@ -148,10 +151,11 @@ async function serviceImages(filename, html) {
     return card.replace(/<div class="ph"[^>]*><svg[\s\S]*?<\/svg><\/div>/, () => slot(CARD_IMG[key]));
   });
   const key = filename.match(/^service-([a-z-]+)\.html$/)?.[1];
-  if (SERVICE_ARTICLE[key]) {
+  if (SERVICE_ARTICLE[key] || EXTRA_ART[key]) {
     const art = await serviceArticle(key);
     html = html.replace("</head>", () => `${SVC_ART_CSS}</head>`);
-    html = html.replace("</main>", () => `${art}<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p></main>`);
+    const more = SERVICE_ARTICLE[key] ? `<p style="text-align:center;margin:2em 1em"><a href="${SERVICE_ARTICLE[key]}.html" style="color:inherit;font-weight:800">اقرأ المقال الكامل عن هذه الخدمة</a></p>` : "";
+    html = html.replace("</main>", () => `${art}${more}</main>`);
   }
   if (PAGE_IMG[key]) {
     const im = IMAGES[PAGE_IMG[key]];
@@ -197,6 +201,9 @@ const PAGE_TITLES = {
   "service-moquette-installation.html": "تركيب موكيت جدة والطائف",
   "service-sofa-cleaning.html": "تنظيف كنب جدة والطائف",
   "service-tank-cleaning.html": "تنظيف خزانات جدة والطائف",
+  "service-pest-control.html": "مكافحة حشرات جدة والطائف",
+  "service-insulation.html": "عزل أسطح جدة والطائف",
+  "service-home-cleaning.html": "تنظيف منازل جدة والطائف",
 };
 const HOME_DESC = "شركة الاشراقة لتنظيف وصيانة أفران الغاز والمكيفات وغسيل السجاد ونقل العفش وتركيب الموكيت في جدة والطائف. فرق مدربة وتسعير واضح.";
 const xa = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -326,14 +333,15 @@ await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
 
 // تحويل العناوين القديمة (من نسخة سابقة للموقع كان جوجل قد زحف إليها وتظهر الآن 404) إلى الصفحات الجديدة المقابلة
 const OLD_URLS = {
+  "services/home-cleaning/taif": "service-home-cleaning.html",
   "services/ac-maintenance/jeddah": "service-ac-repair.html",
   "services/tank-cleaning/jeddah": "service-tank-cleaning.html",
   "services/furniture-moving/jeddah": "service-furniture-moving.html",
   "services/sofa-cleaning/jeddah": "service-sofa-cleaning.html",
-  "services/home-cleaning/jeddah": "services.html",
+  "services/home-cleaning/jeddah": "service-home-cleaning.html",
   "services/home-maintenance/jeddah": "services.html",
-  "services/pest-control/jeddah": "services.html",
-  "services/insulation/jeddah": "services.html",
+  "services/pest-control/jeddah": "service-pest-control.html",
+  "services/insulation/jeddah": "service-insulation.html",
   "services/painting/jeddah": "services.html",
   "articles/furniture-moving-service-saudi-arabia": "furniture-moving-taif.html",
   "articles/ac-maintenance-service-saudi-arabia": "ac-repair-jeddah.html",
@@ -341,10 +349,10 @@ const OLD_URLS = {
   "articles/tank-cleaning-guide": "tank-cleaning-taif.html",
   "articles/carpet-cleaning-guide": "carpet-washing-taif.html",
   "articles/kitchen-care-guide": "gas-oven-cleaning-jeddah.html",
-  "articles/home-cleaning-service-saudi-arabia": "articles.html",
-  "articles/apartment-cleaning-guide": "articles.html",
-  "articles/pest-control-guide": "articles.html",
-  "articles/home-cleaning-guide": "articles.html",
+  "articles/home-cleaning-service-saudi-arabia": "service-home-cleaning.html",
+  "articles/apartment-cleaning-guide": "service-home-cleaning.html",
+  "articles/pest-control-guide": "service-pest-control.html",
+  "articles/home-cleaning-guide": "service-home-cleaning.html",
   "locations": "services.html",
   "articles/ac-maintenance-jeddah": "ac-repair-jeddah.html",
   "articles/ac-maintenance-taif": "service-ac-repair.html",
@@ -354,9 +362,9 @@ const OLD_URLS = {
   "services/sofa-cleaning/taif": "service-sofa-cleaning.html",
   "services/tank-cleaning/taif": "service-tank-cleaning.html",
   "services/home-maintenance/taif": "services.html",
-  "services/insulation/taif": "services.html",
+  "services/insulation/taif": "service-insulation.html",
   "services/painting/taif": "services.html",
-  "services/pest-control/taif": "services.html",
+  "services/pest-control/taif": "service-pest-control.html",
   "where-we-work": "services.html",
   "booking": "contact.html",
   "customer-service": "contact.html",
