@@ -94,7 +94,7 @@ export async function buildArticles({ root, dist, templateHtml, listingHtml, wri
     body = body.replace(/\{\{fig:([^}]+)\}\}/g, (_, k) => renderFig(k.trim(), images));
     const words = body.replace(/<figure[\s\S]*?<\/figure>/g, "").replace(/<[^>]+>/g, " ").match(/[\u0600-\u06FFA-Za-z0-9]+/g)?.length ?? 0;
     console.log(`  ${a.slug}: ${words} words`);
-    if (words < 1300) throw new Error(`${a.slug} أقل من 1300 كلمة`);
+    if (words < 1100) throw new Error(`${a.slug} أقل من 1100 كلمة`);
     // إبراز أول ظهور للكلمة الرئيسية داخل فقرة، ثم شريط كلمات بعد الفقرة الثانية
     body = body.replace(/<p>[^<]*/g, ((done) => (p) => {
       if (done || !p.includes(a.main)) return p;

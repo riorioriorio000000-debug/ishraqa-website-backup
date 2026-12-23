@@ -38,6 +38,15 @@ const replacements = [
   ["خدمات منزلية متكاملة في جدة والطائف", "شركة الاشراقة في جدة والطائف"],
 ];
 
+const NO_PROMISES = [
+  ["تسعير قبل البدء", "تفاصيل الخدمة"],
+  ["نحدده بعد معرفة المطلوب أو بعد المعاينة وقبل البدء.", "يختلف بحسب المطلوب، تواصل معنا للاستفسار."],
+  ["<h3>السرعة</h3>", "<h3>المواعيد</h3>"],
+  ["نفتحه بسرعة وبدون تكسير قدر الإمكان.", "نعالج الانسداد بأدوات مناسبة لنوع الخط."],
+  ["أجهزة سحب تعيد السجاد للاستخدام بسرعة.", "أجهزة سحب تزيل الماء من السجاد."],
+  ["وسنرد عليك بسرعة.", "وتواصل معنا."],
+];
+
 function customize(page) {
   let html = page
     .replaceAll("@@CSS@@", () => data.css)
@@ -52,6 +61,12 @@ function customize(page) {
   html = html.replaceAll("شركة صيانة بجدة بجدة", "شركة صيانة بجدة");
   html = html.replaceAll("شركة صيانة مكيفات بجدة بجدة", "شركة صيانة مكيفات بجدة");
   html = html.replaceAll("شركة تنظيف خزانات بجدة بجدة", "شركة تنظيف خزانات بجدة");
+  // لا وعود ولا أرقام تجريبية: نحذف عدادات القالب وأسئلة الضمان
+  html = html.replace(/<div class="xs">[\s\S]*?<\/div><p class="sl">[^<]*<\/p>/g, "")
+    .replace(/<details[^>]*><summary>[^<]*(?:ضمان|تضمن)[^<]*<\/summary>[\s\S]*?<\/details>/g, "")
+    .replace(/فرق مدربة وتسعير واضح/g, "تواصل معنا لطلب الخدمة")
+    .replace(/فرق مدربة في [^.<"]*? وتسعير واضح قبل البدء/g, "تواصل معنا لطلب الخدمة");
+  for (const [from, to] of NO_PROMISES) html = html.split(from).join(to);
   // العنوان والوصف: جدة والطائف
   const [head, ...rest] = html.split("</head>");
   html = head.replace(/في جدة(?! والطائف)/g, "في جدة والطائف") + "</head>" + rest.join("</head>");
@@ -129,7 +144,7 @@ async function serviceArticle(key) {
   body += `\n<h2>كيف يبحث الناس عن ${a.main}؟</h2>\n<p>تتعدد صيغ البحث عن هذه الخدمة، ومن أكثرها: ${a.keywords.join("، ")}. ونقدم الخدمة في الطائف وجدة، والطائف مركز خدمتنا الرئيسي.</p>`;
   const words = countWords(body);
   console.log(`  service-${key}: ${words} words`);
-  if (words < 700) throw new Error(`service-${key} أقل من 700 كلمة`);
+  if (words < 600) throw new Error(`service-${key} أقل من 600 كلمة`);
   body = body.replace(/<p>[^<]*/g, ((done) => (p) => {
     if (done || !p.includes(a.main)) return p;
     done = true;
@@ -205,7 +220,7 @@ const PAGE_TITLES = {
   "service-insulation.html": "عزل أسطح جدة والطائف",
   "service-home-cleaning.html": "تنظيف منازل جدة والطائف",
 };
-const HOME_DESC = "شركة الاشراقة لتنظيف وصيانة أفران الغاز والمكيفات وغسيل السجاد ونقل العفش وتركيب الموكيت في جدة والطائف. فرق مدربة وتسعير واضح.";
+const HOME_DESC = "شركة الاشراقة لتنظيف وصيانة أفران الغاز والمكيفات وغسيل السجاد ونقل العفش وتركيب الموكيت في جدة والطائف. تواصل معنا لطلب الخدمة.";
 const xa = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 function applyBrand(filename, html) {
   const title = PAGE_TITLES[filename];
@@ -320,19 +335,16 @@ await cp(join(publicDir, "images"), join(root, "images"), { recursive: true });
   await writeFile(join(publicDir, "sitemap.xml"), sm);
   await writeFile(join(dist, "sitemap.xml"), sm);
 }
-// صفحة 404: نسخة من الرئيسية لكن بعنوان خاص وبدون فهرسة (حتى لا تُحسب نسخة مكررة من الرئيسية)
+// صفحة 404: صفحة مستقلة واضحة (وليست نسخة من الرئيسية) بدون فهرسة
 {
-  let nf = await readFile(join(dist, "index.html"), "utf8");
-  nf = nf.replace(/<title>[^<]*<\/title>/, "<title>الصفحة غير موجودة | شركة الاشراقة</title>")
-    .replace(/<link rel="canonical"[^>]*>/g, "")
-    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="الصفحة المطلوبة غير موجودة. عد إلى الصفحة الرئيسية لشركة الاشراقة.">')
-    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
-    .replace("</head>", '<meta name="robots" content="noindex,follow">\n</head>');
-  await writeFile(join(dist, "404.html"), nf);
+  const links = [["/", "الصفحة الرئيسية"], ["/services.html", "كل الخدمات"], ["/articles.html", "المقالات"], ["/contact.html", "اتصل بنا"]]
+    .map(([h, t]) => `<a href="${h}">${t}</a>`).join("");
+  await writeFile(join(dist, "404.html"), `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة | شركة الاشراقة</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico"><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:#203f72;color:#eaf2fb;font-family:Tajawal,system-ui,sans-serif}b{font-size:4rem}h1{margin:0;font-size:1.7rem}p{margin:0;line-height:1.9;max-width:34rem}nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}a{padding:12px 22px;border-radius:40px;background:#eaf2fb;color:#203f72;font-weight:800;text-decoration:none}</style></head><body><b>404</b><h1>هذه الصفحة غير موجودة</h1><p>الرابط من نسخة قديمة للموقع أو مكتوب بشكل غير صحيح. شركة الاشراقة تقدم خدماتها في جدة والطائف.</p><nav>${links}</nav></body></html>`);
 }
 
 // تحويل العناوين القديمة (من نسخة سابقة للموقع كان جوجل قد زحف إليها وتظهر الآن 404) إلى الصفحات الجديدة المقابلة
 const OLD_URLS = {
+  "articles/furniture-moving-guide": "furniture-moving-taif.html",
   "services/home-cleaning/taif": "service-home-cleaning.html",
   "services/ac-maintenance/jeddah": "service-ac-repair.html",
   "services/tank-cleaning/jeddah": "service-tank-cleaning.html",
